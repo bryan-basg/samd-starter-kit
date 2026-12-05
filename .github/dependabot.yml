@@ -15,6 +15,17 @@
 # comunidad lo detecte y lo retire. El cooldown frena SOLO las actualizaciones de VERSIÓN: los
 # avisos de SEGURIDAD (CVE) llegan igual y de inmediato, así que un parche urgente no se demora.
 # Si querés ir más rápido en un ecosistema concreto, bajá el número ahí; no lo quites.
+#
+# `groups` (npm, pip y github-actions): las versiones MENORES y los PARCHES de cada ecosistema
+# llegan juntos en UN solo PR por semana, en vez de uno por librería (el 2026-11-29 se apilaron
+# 9 PRs sueltos). Lo que queda fuera del grupo, a propósito:
+#   - las versiones MAYORES: pueden romper la API y piden revisión una por una (su PR en rojo
+#     es la señal visible de la deuda);
+#   - las actualizaciones de SEGURIDAD: los grupos aplican solo a `version-updates` (valor por
+#     defecto de `applies-to`), así que un parche de un CVE llega solo y de inmediato, sin
+#     quedar rehén de otra librería del paquete que rompa el CI.
+# Si el PR agrupado sale rojo, el registro del CI dice qué librería lo rompió: se la saca del
+# grupo con un `ignore` con motivo (como los de abajo) y el resto se fusiona.
 version: 2
 updates:
   - package-ecosystem: "npm"
@@ -48,6 +59,7 @@ updates:
     # react, react-dom y sus tipos se actualizan SIEMPRE juntos: cada uno declara como
     # dependencia de pares a los otros, así que subir uno solo hace fallar `npm ci` (ERESOLVE).
     # Con PRs separados (como pasó con react 19: #33 y #34) ninguno puede quedar verde.
+    # El grupo `react` va PRIMERO: Dependabot asigna cada librería al primer grupo que la nombra.
     groups:
       react:
         patterns:
@@ -55,6 +67,9 @@ updates:
           - "react-dom"
           - "@types/react"
           - "@types/react-dom"
+      frontend-menores-y-parches:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   - package-ecosystem: "pip"
     directory: "/"
     schedule:
@@ -80,6 +95,10 @@ updates:
           - "version-update:semver-major"
           - "version-update:semver-minor"
           - "version-update:semver-patch"
+    groups:
+      python-menores-y-parches:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   # Imágenes base del Dockerfile (python:3.12-slim). NO cubre las imágenes de `container:` /
   # `services:` de los workflows (semgrep, pgvector): Dependabot no las lee; esas van pineadas por
   # digest a mano (guardián: tests/test_workflows_pineados_a_sha.py).
@@ -114,3 +133,7 @@ updates:
     cooldown:
       default-days: 14
     labels: ["dependencies", "ci"]
+    groups:
+      actions-menores-y-parches:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]

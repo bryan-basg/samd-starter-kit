@@ -8,6 +8,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Changed
 - **DB Tier y Nightly Mutation dicen por qué fallan en el esqueleto** (`.github/workflows/db-tier.yml`, `nightly-mutation.yml`): son plantillas dormidas (sin migraciones ni tests de Postgres; Stryker es opt-in) y su rojo decía «alembic: command not found» / «npx canceled». Ahora un primer paso falla con el motivo y qué agregar. Siguen en rojo a propósito: un gate sin objetivo no aprueba por vacío.
+- **Dependabot agrupa por ecosistema** (`.github/dependabot.yml`): las versiones menores y los parches de npm, pip y GitHub Actions llegan en **un PR por semana y por ecosistema**, en vez de uno por librería (el 2026-11-29 se apilaron 9). Las versiones mayores y las actualizaciones de seguridad siguen llegando sueltas, a propósito. Validado contra el esquema oficial de SchemaStore; guardián `tests/test_dependabot_agrupado.py`.
 - **Portada del README con fondo transparente** (`.github/social-preview.png` y `-dark.png`): se apoya sobre el fondo de quien la muestre en vez de pintar un rectángulo blanco o azul noche. Siguen siendo dos (texto oscuro para el tema claro, claro para el oscuro); la fuente `.github/social-preview.src.html` documenta el flag de Chrome que hace falta para regenerarlas sin fondo.
 
 ## [1.1.0] - 2026-12-04

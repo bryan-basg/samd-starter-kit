@@ -1,5 +1,5 @@
 {
-  "_nota": "Dominios que sostienen un dato. Se compara el dominio y sus subdominios. Cualquier URL con DOI (10.xxxx/...) cuenta como científica aunque su dominio no esté acá. 'fabricantes' vale solo para precios y capacidades del propio producto, nunca para un dato clínico o normativo. Sumá los reguladores y estadísticas oficiales de TU país y los proveedores de TU stack. Ver .claude/skills/investigar/SKILL.md paso 3.",
+  "_nota": "Dominios que sostienen un dato. Se compara el dominio y sus subdominios. Cualquier URL que lleve un DOI cuenta como científica aunque su dominio no esté acá. 'fabricantes' vale solo para precios y capacidades del propio producto, nunca para un dato clínico o normativo. Sumá los reguladores y estadísticas oficiales de TU país y los proveedores de TU stack. Ver .claude/skills/investigar/SKILL.md paso 3.",
   "cientificas": [
     "pubmed.ncbi.nlm.nih.gov", "ncbi.nlm.nih.gov", "europepmc.org", "doi.org", "cochranelibrary.com",
     "nature.com", "thelancet.com", "jamanetwork.com", "bmj.com", "nejm.org", "psycnet.apa.org",

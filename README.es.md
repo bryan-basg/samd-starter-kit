@@ -7,9 +7,9 @@
 
 ### Kit de arranque para construir un dispositivo software médico (SaMD) con un equipo de agentes de IA.
 
-**12 agentes · 23 skills · 50+ documentos del DHF · 16 workflows de CI**
+**13 agentes · 26 skills · 50+ documentos del DHF · 16 workflows de CI**
 
-[![Version](https://img.shields.io/badge/version-1.0.0-informational.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.1.0-informational.svg)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![CI](https://github.com/bryan-basg/samd-starter-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/bryan-basg/samd-starter-kit/actions/workflows/ci.yml)
 [![Security Audit](https://github.com/bryan-basg/samd-starter-kit/actions/workflows/security-audit.yml/badge.svg)](https://github.com/bryan-basg/samd-starter-kit/actions/workflows/security-audit.yml)
@@ -19,7 +19,7 @@
 
 **[English](README.md) · Español**
 
-[Arranque](#arranque-en-60-segundos) · [Guía de arranque](GETTING_STARTED.md) · [Sitio de docs](https://bryan-basg.github.io/samd-starter-kit/) · [Los 12 agentes](#el-equipo-de-12-agentes) · [Design History File](docs/) · [Ejemplo trabajado](examples/auralog/) · [Discusiones](https://github.com/bryan-basg/samd-starter-kit/discussions) · [Contribuir](CONTRIBUTING.es.md)
+[Arranque](#arranque-en-60-segundos) · [Guía de arranque](GETTING_STARTED.md) · [Sitio de docs](https://bryan-basg.github.io/samd-starter-kit/) · [Los 13 agentes](#el-equipo-de-13-agentes) · [Design History File](docs/) · [Ejemplo trabajado](examples/auralog/) · [Discusiones](https://github.com/bryan-basg/samd-starter-kit/discussions) · [Contribuir](CONTRIBUTING.es.md)
 
 </div>
 
@@ -66,9 +66,9 @@ bash scripts/init_kit.sh          # interactivo y re-ejecutable: rellena los mar
 |---|---|---|
 | **Reglamento del agente** | `CLAUDE.md` | El **core**: la "Regla 0" (SaMD es prioridad absoluta) + cómo trabaja el agente, empatía, boy scout, análisis de impacto y cierre de bloque. |
 | **Reglas por capa** | `.claude/rules/` | El resto del reglamento: cinco reglas **path-scoped** (backend, UX clínica, testing, CI, docs) que cargan solas al tocar esa capa, más dos transversales (reglas duras de ejecución, comandos). Lo que solo necesita la sesión principal vive en el estilo de salida `.claude/output-styles/orquestador.md`. |
-| **Equipo de 12 agentes** | `.claude/agents/` | Especialistas por capa — ver [el equipo](#el-equipo-de-12-agentes). |
-| **Skills y comandos** | `.claude/skills/`, `.claude/commands/` | 23 procedimientos reutilizables, p. ej. `/samd-trace` (análisis de impacto antes de declarar algo "arreglado"), `/anti-drift`, `/ola-mutation`, `/cierre-bloque`, `/ci-rojo`, `/tandas-agentes`, `/trabajo-nocturno`, `/revision-visual`. |
-| **Candados automáticos** | `.claude/settings.json`, `.claude/scripts/` | Controles que no dependen de que el agente se acuerde: un candado `PreToolUse` impide que un **subagente** corra la suite completa o un proceso pesado (mutación, fuzz, E2E) en tu máquina, y el **vigía clínico** (`PostToolUse`) mira lo que cambió en el disco tras cada edición *o comando de terminal*, anota cada cambio a un módulo clínico/crítico (archivo local, fuera de git), le recuerda al agente la trazabilidad pendiente y le entrega las reglas de la capa si la tocó por terminal. Si el vigía falla, lo dice. |
+| **Equipo de 13 agentes** | `.claude/agents/` | Especialistas por capa — ver [el equipo](#el-equipo-de-13-agentes). |
+| **Skills y comandos** | `.claude/skills/`, `.claude/commands/` | 26 procedimientos reutilizables, p. ej. `/samd-trace` (análisis de impacto antes de declarar algo "arreglado"), `/anti-drift`, `/ola-mutation`, `/cierre-bloque`, `/ci-rojo`, `/tandas-agentes`, `/trabajo-diurno` y `/trabajo-nocturno` (la jornada con vos delante y la noche sin supervisión), `/vigilar-pipelines` (sigue un push hasta producción sana y caza flujos rojos, programados mudos y alertas graves de Dependabot), `/investigar` (evidencia de fuentes científicas u oficiales, refutada y citada en APA 7 desde el DOI), `/revision-visual`. |
+| **Candados automáticos** | `.claude/settings.json`, `.claude/scripts/` | Controles que no dependen de que el agente se acuerde: un candado `PreToolUse` impide que un **subagente** corra la suite completa o un proceso pesado (mutación, fuzz, E2E) en tu máquina, y el **vigía clínico** (`PostToolUse`) mira lo que cambió en el disco tras cada edición *o comando de terminal*, anota cada cambio a un módulo clínico/crítico (archivo local, fuera de git), le recuerda al agente la trazabilidad pendiente y le entrega las reglas de la capa si la tocó por terminal. Si el vigía falla, lo dice. Un tercer candado **te pregunta** antes de que alguien afloje un control de calidad (config de lint, tipos, cobertura o mutación) y se lo **deniega** a un subagente: lo que se arregla es el código, no la vara. |
 | **Workflow multi-agente** | `.claude/workflows/` | `samd-review`: revisión del diff por dimensiones de riesgo con verificación adversarial. |
 | **Protocolo de desarrollo** | `.agents/workflows/` | Espejo agnóstico al agente del proceso estable. |
 | **Memoria** | `memory/MEMORY.md` | Estructura de memoria persistente del agente. |
@@ -83,7 +83,7 @@ bash scripts/init_kit.sh          # interactivo y re-ejecutable: rellena los mar
 ```mermaid
 flowchart TB
     RULES["CLAUDE.md<br/>el reglamento · Regla 0"]
-    AGENTS[".claude/agents/<br/>12 especialistas por capa"]
+    AGENTS[".claude/agents/<br/>13 especialistas por capa"]
     WF[".claude/workflows/<br/>samd-review"]
     CODE["app/ · frontend/ · tests/<br/>tu aplicación"]
     DHF["docs/<br/>Design History File"]
@@ -116,10 +116,10 @@ Y unas pocas **reglas duras** que un modelo mejor no anula:
 - Identidad solo del token (JWT-only) — nunca `user_id` desde el cliente.
 - Errores sin tracebacks al usuario — mensajes empáticos + código HTTP correcto.
 
-## El equipo de 12 agentes
+## El equipo de 13 agentes
 
 <details>
-<summary><b>Ver qué cubre cada agente</b> (12 especialistas, uno por capa)</summary>
+<summary><b>Ver qué cubre cada agente</b> (13 especialistas, uno por capa)</summary>
 
 | Agente | Capa | Usalo para |
 |---|---|---|
@@ -135,6 +135,7 @@ Y unas pocas **reglas duras** que un modelo mejor no anula:
 | `docs-dhf` | Regulatorio (escribe) | Materializa updates del DHF: Master Map, matriz de riesgo, trazabilidad, RFCs. |
 | `i18n-translations` | i18n | Locales en todos los idiomas, paridad de claves, anti "copiado sin traducir", glosario clínico pre-certificación. |
 | `mobile-native` | Móvil | Empaquetar el cliente web como app nativa (Capacitor/RN/equiv.), plugins/auth/persistencia nativos, push, build/firma/distribución. |
+| `investigador-evidencia` | Evidencia externa | «¿Qué dice la evidencia sobre X?»: fuentes científicas u oficiales, lo más reciente, citas APA 7. Solo lee: no puede escribir archivos; lo que propone lo escribe `docs-dhf`. |
 
 </details>
 

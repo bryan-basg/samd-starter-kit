@@ -1,6 +1,6 @@
 # Master Map — {{PROJECT_NAME}}
 
-> Mapa maestro del proyecto. **No asumir rutas; verificarlas.** Toda doc nueva, renombre o reorg se refleja acá (lo mantiene `docs-dhf`). Versión: v1.17.
+> Mapa maestro del proyecto. **No asumir rutas; verificarlas.** Toda doc nueva, renombre o reorg se refleja acá (lo mantiene `docs-dhf`). Versión: v1.18.
 
 ## Identidad del dispositivo
 
@@ -32,7 +32,7 @@ flowchart TD
 |---|---|
 | `docs/00_master/` | Master Map, brújula documental. |
 | `docs/01_governance_and_strategy/` | Visión, gobernanza, estrategia. |
-| `docs/02_architecture_and_design/` | Arquitectura, diseño detallado, diagramas. Incluye [`AGENT_TEAM_AND_FLOW`](../02_architecture_and_design/AGENT_TEAM_AND_FLOW.md) (equipo de 12 agentes por capa + flujo SaMD bajo la Regla 0). |
+| `docs/02_architecture_and_design/` | Arquitectura, diseño detallado, diagramas. Incluye [`AGENT_TEAM_AND_FLOW`](../02_architecture_and_design/AGENT_TEAM_AND_FLOW.md) (equipo de 13 agentes por capa + flujo SaMD bajo la Regla 0). |
 | `docs/03_software_development_plan/` | Plan de desarrollo IEC 62304, estrategia de testing, guías. |
 | `docs/04_user_documentation/` | Guía de usuario (IFU), notas de versión — documentación de cara al usuario. |
 | `docs/05_design_decisions/` | RFCs (decisiones estructurales). |
@@ -51,10 +51,10 @@ El reglamento que gobierna a los agentes vive junto al código, no en el DHF:
 | Entrada para otras herramientas | `AGENTS.md` | Apunta a `CLAUDE.md` y `.claude/` para las herramientas que leen `AGENTS.md` (Codex y similares); no agrega reglas. |
 | Reglas por capa | `.claude/rules/` | Cinco **path-scoped** (backend, UX clínica, testing, CI, documentación) que cargan solas al tocar esa capa + dos transversales (reglas duras de ejecución, comandos) que cargan siempre, también en cada subagente. |
 | Estilo de la sesión principal | `.claude/output-styles/orquestador.md` | Preferencias del dueño, orquestación (matriz de agentes, reglas A-F) y sesiones paralelas. Lo activa `outputStyle` en `.claude/settings.json`; solo lo carga la sesión principal (y un fork), no los subagentes. Guardián: `tests/test_estilo_orquestador_enchufado.py`. |
-| Equipo de agentes | `.claude/agents/` | 12 especialistas por capa, cada uno con `model:` en el frontmatter (palanca de costo/velocidad — ver el estilo `.claude/output-styles/orquestador.md` §2, que trae también la matriz de "cuándo usar cada uno"). |
-| Procedimientos | `.claude/commands/`, `.claude/skills/` | Skills operativas (anti-drift y **tandas de agentes** — cohesión y costo, las dos caras de orquestar—, **ola de auditoría** — veracidad del hallazgo—, **arreglar no envolver** — arreglar en vez de tapar—, cierre de bloque, mutation, diagnóstico, memoria del agente, **reporte corto** — el cierre de una tarea cabe en un celular—, **auditor simulado** — ensayo de auditoría ISO 13485, solo práctica—). |
+| Equipo de agentes | `.claude/agents/` | 13 especialistas por capa, cada uno con `model:` en el frontmatter (palanca de costo/velocidad — ver el estilo `.claude/output-styles/orquestador.md` §2, que trae también la matriz de "cuándo usar cada uno"). |
+| Procedimientos | `.claude/commands/`, `.claude/skills/` | Skills operativas (anti-drift y **tandas de agentes** — cohesión y costo, las dos caras de orquestar—, **ola de auditoría** — veracidad del hallazgo—, **arreglar no envolver** — arreglar en vez de tapar—, cierre de bloque, mutation, diagnóstico, memoria del agente, **reporte corto** — el cierre de una tarea cabe en un celular—, **auditor simulado** — ensayo de auditoría ISO 13485, solo práctica—, **trabajo diurno y nocturno** — la jornada con el dueño delante y la noche sin supervisión—, **vigilar pipelines** — del push a producción sana, programados mudos y Dependabot graves—, **investigar** — evidencia científica u oficial refutada y citada en APA 7—). |
 | Verificadores y aviso de CI | `scripts/check_doc_{links,anchors,citations}`, `.github/workflows/main-en-rojo.yml` | Tres verificadores de la documentación (enlaces, `#anclas`, citas al código por nombre `ruta/archivo.py::símbolo`; 0 rotas, los corre el CI) y el aviso que abre un Issue cuando un workflow rojea en `main`. Guardianes: `tests/test_citas_del_dhf.py`, `tests/test_workflow_main_en_rojo.py`. |
-| Hooks mecánicos | `.claude/settings.json`, `.claude/scripts/` | Candados que no dependen de que el agente se acuerde: `PreToolUse` sobre `Bash` deniega a un SUBAGENTE correr la suite completa o un proceso pesado (`.claude/rules/orquestacion.md`, regla dura 2); `PostToolUse` sobre `Bash\|Edit\|Write` (el vigía, `.claude/scripts/audit_clinical_log.py`) mira lo que cambió en el disco con `git status` —venga de la herramienta que venga—, anota en una bitácora local (`.claude/audit_clinical_changes.log`, fuera de git) cada cambio a un módulo clínico/crítico, le recuerda al agente la trazabilidad y, si la capa se tocó por terminal, le entrega su regla de `.claude/rules/`; si falla, lo dice. `subagentPromptCacheTtl: "1h"` alarga la caché de los subagentes (`/tandas-agentes`). |
+| Hooks mecánicos | `.claude/settings.json`, `.claude/scripts/` | Candados que no dependen de que el agente se acuerde: `PreToolUse` sobre `Bash` deniega a un SUBAGENTE correr la suite completa o un proceso pesado (`.claude/rules/orquestacion.md`, regla dura 2); `PreToolUse` sobre `Edit\|Write\|MultiEdit\|NotebookEdit\|Bash` (`.claude/scripts/candado_configs_de_calidad.py`) pregunta al dueño —y deniega a un subagente— antes de ESCRIBIR en un control de calidad: config de lint, tipos, cobertura o mutación (también un archivo nuevo que la tape, como `mypy.ini` o `ruff.toml`), los gates del CI, los perdones de seguridad, los scripts de calidad de `package.json` y el propio candado (regla dura 6); `PostToolUse` sobre `Bash\|Edit\|Write` (el vigía, `.claude/scripts/audit_clinical_log.py`) mira lo que cambió en el disco con `git status` —venga de la herramienta que venga—, anota en una bitácora local (`.claude/audit_clinical_changes.log`, fuera de git) cada cambio a un módulo clínico/crítico, le recuerda al agente la trazabilidad y, si la capa se tocó por terminal, le entrega su regla de `.claude/rules/`; si falla, lo dice. `subagentPromptCacheTtl: "1h"` alarga la caché de los subagentes (`/tandas-agentes`). |
 
 > Cambios en estas piezas son **cambios de proceso/gobernanza**: se trazan en el
 > `SOFTWARE_CONFIGURATION_MANAGEMENT_PLAN` + este Master Map, no en la matriz de riesgo
@@ -83,7 +83,7 @@ El reglamento que gobierna a los agentes vive junto al código, no en el DHF:
 
 | Doc | Versión | Última actualización |
 |---|---|---|
-| MASTER_MAP | v1.17 | 2026-11-27 |
-| SOFTWARE_CONFIGURATION_MANAGEMENT_PLAN | v1.20 | 2026-11-27 |
+| MASTER_MAP | v1.18 | 2026-12-04 |
+| SOFTWARE_CONFIGURATION_MANAGEMENT_PLAN | v1.21 | 2026-12-04 |
 | ISO_14971_RISK_MATRIX | vX.Y (plantilla; la versión la fija el proyecto derivado) | 2026-11-16 |
 | TRACEABILITY_MATRIX_SAMD | vX.Y (plantilla; la versión la fija el proyecto derivado) | 2026-11-16 |

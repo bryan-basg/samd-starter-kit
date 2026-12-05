@@ -16,7 +16,7 @@ Este proyecto ya tiene su guía de trabajo en `CLAUDE.md` y su configuración es
 
 - Responde y escribe documentación en el idioma que fija `CLAUDE.md` (`{{CHAT_LANG}}`), salvo que el usuario pida otro.
 - Conserva las salvaguardas SaMD, privacidad, seguridad y trazabilidad descritas en `CLAUDE.md`.
-- **No commitees ni pushees sin que el dueño lo pida** (`CLAUDE.md` §Git y commits). Los procesos pesados (mutación, fuzz, DAST, suites completas) piden OK cada vez (`.claude/rules/orquestacion.md`, regla dura 2).
+- **No commitees ni pushees sin que el dueño lo pida** (`CLAUDE.md` §Git y commits). Los procesos pesados (mutación, fuzz, DAST, suites completas) piden OK cada vez (`.claude/rules/orquestacion.md`, regla dura 2). Aflojar un control de calidad (config de lint, tipos, cobertura o mutación, gates del CI) para que algo salga verde está prohibido: se arregla el código, y si el control está mal lo decide el dueño (regla dura 6).
 - Prioriza las instrucciones explícitas y recientes del usuario cuando aclaren el alcance de una regla del proyecto.
 - Los comandos de `.claude/commands/` describen flujos de trabajo de Claude Code. En otras herramientas, léelos y aplica sus pasos pertinentes manualmente; no digas que ejecutaste un comando slash de Claude.
 - Los formatos y ajustes propios de Claude Code (hooks de `.claude/settings.json`, candados de `.claude/scripts/`) no se activan automáticamente en otras herramientas: **las reglas que esos candados hacen cumplir siguen vigentes aunque nada las bloquee mecánicamente**.

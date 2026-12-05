@@ -1,7 +1,7 @@
 # Equipo de agentes y flujo SaMD
 
 > Plantilla del SaMD Starter Kit. Este documento es la **vista de conjunto** de cómo
-> trabaja el kit: quién hace qué (el equipo de 12 agentes, organizado por capa) y bajo
+> trabaja el kit: quién hace qué (el equipo de 13 agentes, organizado por capa) y bajo
 > qué ciclo lo hace (el flujo SaMD gobernado por la **Regla 0**). Fuente de verdad de
 > los agentes: `.claude/output-styles/orquestador.md` §2 y `.claude/agents/`; el **core** del reglamento
 > es [`CLAUDE.md`](https://github.com/bryan-basg/samd-starter-kit/blob/main/CLAUDE.md).
@@ -10,7 +10,7 @@
 
 ---
 
-## 1. El equipo de 12 agentes, por capa
+## 1. El equipo de 13 agentes, por capa
 
 El kit reparte el trabajo en **especialistas por capa**: cada agente carga las reglas
 SaMD de su capa y trabaja aislado del contexto de las demás (consecuencia de IEC 62304
@@ -58,6 +58,7 @@ flowchart TB
         subgraph L_REG["Regulatorio (DHF)"]
             AUDIT["samd-audit-trace<br/><small>AUDITA el changeset<br/>detecta gaps</small>"]
             DOCS["docs-dhf<br/><small>ESCRIBE los updates<br/>Master Map · matrices · RFCs</small>"]
+            INV["investigador-evidencia<br/><small>BUSCA evidencia externa<br/>fuentes oficiales · APA 7</small>"]
         end
     end
 
@@ -65,6 +66,7 @@ flowchart TB
     RULES --> QUALITY
     BUILD -. "verifica / endurece" .-> QUALITY
     AUDIT -. "reporta gaps a" .-> DOCS
+    INV -. "propone fichas a" .-> DOCS
 
     style RULES fill:#0d9488,color:#fff
     style L_REG fill:#fef3c7
@@ -79,7 +81,9 @@ La capa **Clínica** va resaltada a propósito: es el núcleo "dispositivo médi
 error no es un bug sino un riesgo clínico (ISO 14971). Dentro de la capa
 Regulatoria hay una división deliberada: `samd-audit-trace` **audita** (detecta qué falta,
 no lo escribe) y `docs-dhf` **materializa** esos updates en el DHF. Es la misma separación
-auditor/redactor que exige un sistema de gestión de calidad.
+auditor/redactor que exige un sistema de gestión de calidad. `investigador-evidencia`
+sigue la misma lógica hacia afuera: **busca** evidencia científica u oficial y propone
+fichas, pero no puede escribir archivos (sus herramientas no lo permiten); las escribe `docs-dhf`.
 
 | Agente | Capa | Se invoca cuando la tarea es sobre… |
 |---|---|---|
@@ -95,6 +99,7 @@ auditor/redactor que exige un sistema de gestión de calidad.
 | `i18n-translations` | Internacionalización | Locales en todos los idiomas, paridad, plurales, glosario clínico pre-certificación. |
 | `samd-audit-trace` | Regulatorio (audita) | Auditar un changeset contra IEC 62304 §5.1/§5.7 + ISO 14971 antes de cerrar fase/PR. |
 | `docs-dhf` | Regulatorio (escribe) | Materializar updates en Master Map, matrices de riesgo y trazabilidad, RFCs. Corre el link-checker. |
+| `investigador-evidencia` | Regulatorio (evidencia externa) | Evidencia científica u oficial y reciente para una cifra o decisión (skill `/investigar`), citas APA 7. Solo lee y busca. |
 
 > La tabla refleja fielmente la del estilo `.claude/output-styles/orquestador.md` §2. Si agregás, quitás o
 > re-asignás un agente, actualizá **ambas** en la misma pasada (anti-drift de la fuente

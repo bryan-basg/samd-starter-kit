@@ -41,6 +41,14 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
+      - name: Precondición — el motor de Stryker es opt-in
+        # El esqueleto NO instala @stryker-mutator/core a propósito (frontend/README.md §Mutation
+        # testing). Sin esto, el rojo decía «npx canceled due to missing packages» (2026-12-05).
+        run: |
+          if ! npx --no-install stryker --version >/dev/null 2>&1; then
+            echo "::error title=Stryker no instalado::Instalá el motor en frontend/ (npm i -D @stryker-mutator/core @stryker-mutator/vitest-runner) y commiteá el lockfile. Ver frontend/README.md."
+            exit 1
+          fi
       - name: Stryker
         run: |
           if [ "${{ github.event.inputs.full_run }}" = "true" ] || [ "${{ github.event.schedule }}" = "0 5 1 * *" ]; then

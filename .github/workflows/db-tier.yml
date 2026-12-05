@@ -85,6 +85,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Precondición — este tier necesita TU capa de datos
+        # Plantilla dormida: el esqueleto del kit no trae migraciones ni tests de Postgres.
+        # Sin esto, el rojo decía «alembic: command not found» (corrida manual del 2026-12-05).
+        # Rojo honesto, nunca verde vacío (.claude/rules/github-actions.md: un gate sin objetivo
+        # no aprueba por vacío); este paso solo dice POR QUÉ.
+        run: |
+          faltan=""
+          [ -f alembic.ini ] || faltan="$faltan alembic.ini (migraciones)"
+          grep -rqs "pytest.mark.postgres" tests/ || faltan="$faltan tests con @pytest.mark.postgres"
+          grep -qsE "^(alembic|asyncpg)" requirements.txt requirements-dev.txt || faltan="$faltan alembic+asyncpg en requirements"
+          if [ -n "$faltan" ]; then
+            echo "::error title=DB Tier sin objetivo::Faltan:$faltan. Es una plantilla para TU app: agregalos y descomentá los disparadores de arriba."
+            exit 1
+          fi
+
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:

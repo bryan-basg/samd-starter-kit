@@ -18,7 +18,8 @@ from urllib.parse import urlparse
 LISTA = pathlib.Path(__file__).resolve().parents[1] / "fuentes_oficiales.json"
 URL = re.compile(r"https?://[^\s<>()\[\]\"'`|]+")
 DOI = re.compile(r"/10\.\d{4,9}/")
-ICONO = {"cientificas": "🔬 científica", "oficiales": "🏛️ oficial", "fabricantes": "🏭 fabricante"}
+ICONO = {"cientificas": "🔬 científica", "oficiales": "🏛️ oficial", "fabricantes": "🏭 fabricante",
+         "doi_suelto": "⚠️ fuera de lista (trae un DOI: abrilo en https://doi.org/ y citá ESA fuente)"}
 
 
 def cargar() -> Dict[str, List[str]]:
@@ -31,7 +32,9 @@ def clase(url: str, lista: Dict[str, List[str]]) -> str:
     for nombre, dominios in lista.items():
         if any(dominio == d or dominio.endswith("." + d) for d in dominios):
             return nombre
-    return "cientificas" if DOI.search(url) else "fuera"
+    # Un DOI en la ruta de un dominio cualquiera (un blog, un redirector) NO convierte la página en
+    # científica: el DOI no se resolvió y la página puede decir otra cosa. Va al refutador igual.
+    return "doi_suelto" if DOI.search(url) else "fuera"
 
 
 def clasificar(texto: str, lista: Dict[str, List[str]]) -> List[Tuple[str, str]]:
@@ -43,9 +46,9 @@ def main() -> int:
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     filas = clasificar(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"), cargar())
-    for c, u in sorted(filas, key=lambda f: f[0] != "fuera"):
+    for c, u in sorted(filas, key=lambda f: f[0] not in ("fuera", "doi_suelto")):
         print(f"{ICONO.get(c, '⚠️ fuera de lista')} | {u}")
-    fuera = sum(c == "fuera" for c, _ in filas)
+    fuera = sum(c in ("fuera", "doi_suelto") for c, _ in filas)
     print(f"\n{len(filas)} fuentes · {fuera} fuera de lista")
     return 1 if fuera else 0
 

@@ -33,7 +33,7 @@ Push · deploy · producción (incluye consultas que escriben) · merge a la ram
 8. **Avisá a las otras ventanas** qué carril y qué numeración de documentos tomás, y preguntá qué no tocar (estilo «Orquestador SaMD» §3).
 9. **Comprobá con `CronList`** y decile a {{OWNER}}: no cerrar la ventana ni usar `/clear` (los despertadores viven ahí), `/compact` sí, cargador puesto.
 10. **Arrancá fuerte la primera ventana.** Lo que una ventana de 5 h no gasta antes de renovarse **se pierde**, y la noche suele acabarse antes por la cadena autor → lentes → correctiva que por el presupuesto. Por eso:
-    * la tanda 1 sale **en el mismo turno del plan**, sin esperar al primer despertador, con el máximo que aguanta la máquina (5–6 agentes);
+    * la tanda 1 sale **en el mismo turno del plan**, sin esperar al primer despertador, con el máximo que aguanta tu máquina (el mismo tope del paso 4 de `despertar`);
     * van primero las unidades **más largas y con cadena de lentes detrás** (zona crítica), y las independientes salen **en paralelo desde el arranque**, no en cola;
     * si a ~1 h de la renovación la ventana va por **debajo del 50 %**, lanzá la siguiente unidad independiente aunque no le toque en la cola.
 

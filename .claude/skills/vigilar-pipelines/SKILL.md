@@ -30,7 +30,7 @@ Herramienta: `python3 .claude/skills/vigilar-pipelines/scripts/pipelines.py` (si
 
 Corré el script y reportá por este orden, en palabras de {{OWNER}}:
 
-1. **🔇 MUDOS**: un programado que debía correr y no dejó rastro. **Es peor que un rojo**: nadie lo ve. También los que GitHub desactivó (lo hace solo tras 60 días sin actividad en el repo).
+1. **🔇 MUDOS**: un programado que debía correr y no dejó rastro. **Es peor que un rojo**: nadie lo ve. También los que GitHub desactivó por inactividad (en repos públicos, tras 60 días sin actividad); los desactivados a mano van aparte.
 2. **🔴 ROJOS**: desde cuándo (racha) y **por qué**. El paso rojo no es la causa: leé el registro del job (`gh api repos/{owner}/{repo}/actions/jobs/<id>/logs`) y separá *ya lo arregla lo publicado* · *sigue vivo* · *ambiental (máquina cargada, runner)*. Si no lo verificaste, decilo.
 3. **🚨 DEPENDABOT GRAVES SIN PERDÓN**: alerta *high*/*critical* que no está perdonada en los archivos de perdón del CI (`_ARCHIVOS_PERDON` del script: el ignore de Trivy y los `TOLERADOS` de `scripts/ci_npm_audit_veredicto.py`). **Pinta el semáforo igual que un rojo** (salida 1) y se reporta con su paquete, si **viaja a la app** o es solo de desarrollo, y su parche. Por qué hace falta: Trivy y `npm audit` pueden no ver una alerta de una dependencia de desarrollo o de gravedad media en su base, y Dependabot sí.
 4. **📦 Dependabot** (resto) y **🟢** en una línea. Un verde con fecha vieja se dice con su fecha.
@@ -40,7 +40,11 @@ Un rojo con **racha ≥ 2** sin ficha en `TECHNICAL_DEBT_SUMMARY.md` ⇒ propon�
 
 ## Límites conocidos
 
-* El silencio se calcula con el `cron` del árbol local y 6 h de gracia (GitHub atrasa los programados): corrélo con la rama principal al día. Un cron que no dispara en 92 días no se evalúa.
+* El silencio se calcula con el `cron` del árbol local y **24 h de gracia** (`SAMD_GRACIA_HORAS`): GitHub atrasa los programados mucho más de lo que parece — en este repo, un cron diario llegó con 6,5 h a 22,5 h de atraso, y con 6 h de gracia el informe daba mudos falsos. Corrélo con la rama principal al día. Un cron que no dispara en 92 días no se evalúa.
+* `--seguir` corta a las 3 h (`SAMD_TOPE_SEGUIR_HORAS`) con salida 2: un despliegue que espera la aprobación de un `environment` no lo deja colgado.
+* `--commit` ignora las corridas programadas que GitHub hace días después sobre el mismo SHA: no son de ese envío.
+* Los perdones se leen del código, no de los comentarios, y **sin mirar su caducidad**: un tolerado vencido lo pone en rojo el propio control del CI.
+* Un flujo **desactivado a mano** se lista aparte (⚪) y no pinta el semáforo; uno que GitHub desactivó por inactividad sí es 🔇.
 * Un flujo verde puede tener jobs saltados: el job de «Resultado» de cada workflow es quien lo vigila.
 * Dependabot pagina de a 100: si hay 100 abiertas, el script avisa que puede haber más.
 * No hay despertador: corre cuando se invoca. Para una revisión diaria hace falta programarla (`/schedule` o un cron).

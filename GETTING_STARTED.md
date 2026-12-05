@@ -28,7 +28,7 @@ my-medical-device/
 ├── CONTRIBUTING.md      ← workflow, Definition of Done, hard rules
 ├── .claude/
 │   ├── rules/           ← the rest of the ruleset: 5 path-scoped (load per layer) + 2 cross-cutting
-│   ├── agents/          ← 12 layer specialists (backend, clinical, frontend, db, …)
+│   ├── agents/          ← 13 layer specialists (backend, clinical, frontend, db, …)
 │   ├── commands/ skills/← samd-trace: impact analysis (§7.4)
 │   └── workflows/       ← samd-review: multi-agent diff review
 ├── .agents/workflows/   ← agent-agnostic mirror of the process

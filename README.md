@@ -83,7 +83,7 @@ bash scripts/init_kit.sh          # interactive & re-runnable: fills the {{...}}
 ```mermaid
 flowchart TB
     RULES["CLAUDE.md<br/>the ruleset · Rule 0"]
-    AGENTS[".claude/agents/<br/>12 layer specialists"]
+    AGENTS[".claude/agents/<br/>13 layer specialists"]
     WF[".claude/workflows/<br/>samd-review"]
     CODE["app/ · frontend/ · tests/<br/>your application"]
     DHF["docs/<br/>Design History File"]

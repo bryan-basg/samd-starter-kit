@@ -27,7 +27,9 @@ def _modulo(nombre: str) -> Any:
     ("https://pubmed.ncbi.nlm.nih.gov/12345/", "cientificas"),
     ("https://www.fda.gov/medical-devices/software", "oficiales"),
     ("https://www.anthropic.com/pricing", "fabricantes"),
-    ("https://revista-rara.org/article/10.1089/aut.2023.0167", "cientificas"),
+    ("https://revista-rara.org/article/10.1000/xyz.2023.0167", "doi_suelto"),
+    ("https://miblog.medium.com/post/10.1234/abc", "doi_suelto"),  # un DOI en un blog no lo vuelve ciencia
+    ("https://doi.org/10.1000/xyz.123", "cientificas"),
     ("https://blog.de-alguien.com/cifras", "fuera"),
     ("https://fda.gov.falso.com/x", "fuera"),
 ])
@@ -44,7 +46,7 @@ def test_main_avisa_las_de_fuera(tmp_path: Path, capsys: Any, monkeypatch: Any) 
     assert m.main() == 1
     salida = capsys.readouterr().out
     assert "2 fuentes · 1 fuera de lista" in salida and "⚠️ fuera de lista | https://medium.com/y" in salida
-    informe.write_text("Solo https://doi.org/10.1037/pst0000488.")
+    informe.write_text("Solo https://doi.org/10.1000/xyz.123.")
     assert m.main() == 0
 
 
@@ -53,7 +55,7 @@ def test_main_avisa_las_de_fuera(tmp_path: Path, capsys: Any, monkeypatch: Any) 
 def _csl(autores: int) -> Dict[str, Any]:
     return {
         "author": [{"family": f"Apellido{i}", "given": "Ana María"} for i in range(autores)],
-        "title": "Remote Monitoring In ADHD: A Randomized Trial",
+        "title": "Remote Monitoring In WHO Regions: A Randomized Trial",
         "container-title": "Journal of Digital Health",
         "volume": "12", "issue": "3", "page": "101-115",
         "issued": {"date-parts": [[2024, 5]]},
@@ -66,7 +68,7 @@ def test_referencia_apa_toma_el_anio_impreso_y_respeta_siglas() -> None:
     cita, ref = _modulo("apa").referencia("k", _csl(3), {})
     assert cita == "Apellido0 et al., 2025"  # año de la publicación final, no el adelantado
     assert ref.startswith("Apellido0, A. M., Apellido1, A. M. y Apellido2, A. M. (2025). ")
-    assert "Remote monitoring in ADHD: A randomized trial." in ref  # mayúscula inicial y tras «:»
+    assert "Remote monitoring in WHO regions: A randomized trial." in ref  # mayúscula inicial y tras «:»
     assert "<i>Journal of Digital Health</i>, <i>12</i>(3), 101–115. https://doi.org/10.1000/xyz.123" in ref
 
 
@@ -97,4 +99,21 @@ def test_guarda_encargo_e_informe_literales(tmp_path: Path) -> None:
          "message": {"role": "assistant", "content": [{"type": "text", "text": "Informe final con datos."}]}},
     ]
     registro.write_text("\n".join(json.dumps(x) for x in lineas) + "\nno es json\n")
-    assert m.extraer(registro) == ("Investigá X.", "Informe final con datos.", "t0", "t1")
+    # Sin hand-back: se guarda el último texto, pero NO cuenta como entregado.
+    assert m.extraer(registro) == ("Investigá X.", "Informe final con datos.", "t0", "t1", False)
+    lineas.append({"type": "assistant", "timestamp": "t2", "message": {"role": "assistant", "content": [
+        {"type": "tool_use", "name": "SubagentHandback", "input": {"message": "Informe entregado."}}]}})
+    registro.write_text("\n".join(json.dumps(x) for x in lineas))
+    assert m.extraer(registro) == ("Investigá X.", "Informe entregado.", "t0", "t2", True)
+
+
+def test_un_agente_cortado_no_se_marca_completo(tmp_path: Path, monkeypatch: Any) -> None:
+    m = _modulo("guardar_informes")
+    registro = tmp_path / "a1.output"
+    registro.write_text(json.dumps({"type": "assistant", "timestamp": "t1", "message": {
+        "role": "assistant", "content": [{"type": "text", "text": "Leo los diffs primero."}]}}) + "\n")
+    (tmp_path / "mapa.json").write_text(json.dumps({"a1": {"nombre": "01_x", "tanda": "1", "archivo": str(registro)}}))
+    monkeypatch.setattr(m.sys, "argv", ["x", str(tmp_path / "out"), str(tmp_path / "mapa.json")])
+    m.main()
+    indice = (tmp_path / "out/INDICE.md").read_text()
+    assert "CORTADO" in indice and "| completo |" not in indice

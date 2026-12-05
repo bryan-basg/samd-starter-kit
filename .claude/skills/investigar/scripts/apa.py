@@ -21,7 +21,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 # Siglas y nombres propios que nunca bajan a minúscula. Sumá los de tu dominio clínico;
 # los de una sola fuente van en `ajustes.json` (clave `keep`).
-PROTEGIDAS = {"ADHD", "CBT", "MMWR", "PROMs", "PHQ-9", "GAD-7", "FDA", "WHO", "COVID-19", "AI", "EU"}
+PROTEGIDAS = {"FDA", "WHO", "EU", "AI", "RCT", "COVID-19"}
 LETRA = re.compile(r"[A-Za-zÁÉÍÓÚáéíóúÑñ]")
 
 

@@ -11,7 +11,7 @@ De noche el riesgo es hacer algo que nadie autorizó (`/trabajo-nocturno`). **De
 
 ## Los tres frenos
 
-1. **Lotes con presupuesto, no con número de unidades.** El lote lo limita el **presupuesto** acordado al abrir (agentes y tokens o USD equivalentes medidos con `gasto.py`). Elegí con {{OWNER}} un tamaño por defecto (chico/mediano/grande) **y la condición que obliga a revisarlo** (p. ej. «el primer usuario real»). Riesgo de un lote grande: muchos commits con la suite corrida solo en la punta ya no se pueden partir; avisalo cuando el lote llegue a ese tamaño.
+1. **Lotes con presupuesto, no con número de unidades.** El lote lo limita el **presupuesto** acordado al abrir (agentes y tokens o USD equivalentes medidos con `gasto.py`). Elegí con {{OWNER}} un tamaño por defecto (chico/mediano/grande) **y la condición que obliga a revisarlo** (p. ej. cuando haya usuarios reales). Riesgo de un lote grande: muchos commits con la suite corrida solo en la punta ya no se pueden partir; avisalo cuando el lote llegue a ese tamaño.
 2. **Nada se publica sin tiempo de mirar después.** Entre el push y el fin del día tienen que caber el CI y la lectura de registros. Si no caben, queda para mañana.
 3. **Un «dale» cubre solo lo último recomendado**, con su alcance. No cubre lo que venía después en el plan, ni un push no nombrado, ni un proceso pesado no nombrado. «Vamos con todo» cubre el plan, no cada gasto. Si el «dale» puede leerse de dos formas, se ejecuta la menor y se pregunta la otra. Se guarda **literal** en la ficha, con la propuesta a la que respondía.
 

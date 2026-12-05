@@ -22,8 +22,10 @@ RAMA = os.environ.get("SAMD_RAMA_PRINCIPAL", "main")
 ROJOS = {"failure", "timed_out", "startup_failure", "action_required"}
 # Una corrida cancelada (reemplazada por un push nuevo) o saltada no es veredicto.
 NEUTRAS = {"cancelled", "skipped"}
-# GitHub atrasa los programados; antes de este margen no es silencio.
-GRACIA = timedelta(hours=6)
+# GitHub atrasa los programados, y mucho: en el repo del kit, 30 corridas seguidas de un cron
+# diario llegaron con 6,5 h a 22,5 h de atraso (refutación del 2026-12-04). Con 6 h de gracia
+# el informe daba MUDOS falsos ~15 % de las horas. Antes de este margen no es silencio.
+GRACIA = timedelta(hours=float(os.environ.get("SAMD_GRACIA_HORAS", "24")))
 
 
 def gh(*args: str) -> Any:
@@ -91,9 +93,26 @@ def crones(texto: str) -> List[str]:
     return [c.strip() for c in re.findall(r"^\s*-\s*cron:\s*[\"']?([^\"'#\n]+)", texto, re.M)]
 
 
+_DISPAROS_SOLOS = r"(?:push|schedule|workflow_run)"
+
+
 def corre_solo(texto: str) -> bool:
-    """¿Lo dispara un push, el calendario u otro flujo? Si no, es de PR o manual."""
-    return bool(re.search(r"^  (push|schedule|workflow_run):", texto, re.M))
+    """¿Lo dispara un push, el calendario u otro flujo? Si no, es de PR o manual.
+
+    Acepta las tres formas del `on:` de GitHub Actions: `on: push`, `on: [push, …]` y el bloque
+    con cualquier indentación. Solo mira DENTRO del bloque `on:`, no un job que se llame `push`.
+    """
+    en_linea = re.search(r"^[\"']?on[\"']?:[ \t]*(\S.*)$", texto, re.M)
+    if en_linea and not en_linea.group(1).startswith("#"):
+        return bool(re.search(rf"\b{_DISPAROS_SOLOS}\b", en_linea.group(1)))
+    bloque = re.search(r"^[\"']?on[\"']?:[ \t]*(?:#.*)?\n((?:[ \t]+.*\n|[ \t]*\n)*)", texto + "\n", re.M)
+    if not bloque:
+        return False
+    sangria = re.search(r"^([ \t]+)\S", bloque.group(1), re.M)
+    if not sangria:
+        return False
+    nivel = re.escape(sangria.group(1))
+    return bool(re.search(rf"^{nivel}{_DISPAROS_SOLOS}\s*:", bloque.group(1), re.M))
 
 
 def pasos_rojos(run_id: int) -> str:
@@ -152,6 +171,10 @@ def todos() -> int:
     for f in sorted(flujos, key=lambda x: str(x["name"])):
         if not f["path"].startswith(".github/workflows/"):
             continue
+        if f["state"] == "disabled_manually":
+            # Apagado a propósito: se informa, pero no es silencio ni pinta el semáforo.
+            aparte.append(f"{f['name']} (desactivado a mano)")
+            continue
         if f["state"] != "active":
             mudos.append(f"{f['name']}: {f['state']}")
             continue
@@ -180,11 +203,15 @@ _GRAVES = {"high", "critical"}
 
 
 def perdonados() -> Set[str]:
+    """IDs perdonados en los controles del CI. Los COMENTARIOS no perdonan: un «vacío desde …:
+    GHSA-…» o un ejemplo comentado no es un perdón vigente. La caducidad no se mira acá: la juzga
+    el propio control del CI (un tolerado vencido lo pone en rojo)."""
     ids: Set[str] = set()
     for nombre in _ARCHIVOS_PERDON:
         ruta = RAIZ / nombre
         if ruta.exists():
-            ids.update(_ID_AVISO.findall(ruta.read_text(encoding="utf-8")))
+            sin_comentarios = re.sub(r"#.*", "", ruta.read_text(encoding="utf-8"))
+            ids.update(_ID_AVISO.findall(sin_comentarios))
     return ids
 
 
@@ -236,7 +263,8 @@ def sha_completo(sha: str) -> Optional[str]:
 def del_commit(sha: str) -> List[Dict[str, Any]]:
     corridas = gh("run", "list", "--commit", sha, "--limit", "100",
                   "--json", "databaseId,status,conclusion,name,headSha,event,createdAt")
-    return [r for r in corridas if r["event"] != "pull_request"]
+    # Las programadas que GitHub corre DÍAS después sobre el mismo SHA no son de este envío.
+    return [r for r in corridas if r["event"] not in ("pull_request", "schedule")]
 
 
 def linea(r: Dict[str, Any]) -> str:
@@ -245,12 +273,19 @@ def linea(r: Dict[str, Any]) -> str:
 
 # Si en este tiempo no arrancó ningún flujo, el push no disparó nada (filtros de rutas).
 ESPERA_SIN_CORRIDAS = 600
+# Tope total: un despliegue que espera aprobación (`environment` con revisores) o un `gh` caído
+# para siempre no pueden dejar el seguimiento colgado. Salida 2 = sigue en curso.
+TOPE_SEGUIR = int(float(os.environ.get("SAMD_TOPE_SEGUIR_HORAS", "3")) * 3600)
 
 
 def seguir(sha: str) -> int:
     vistas: Set[str] = set()
     quietas, fallos, inicio = 0, 0, time.time()
     while True:
+        if time.time() - inicio > TOPE_SEGUIR:
+            print(f"CI SIN TERMINAR tras {TOPE_SEGUIR // 3600} h para {sha[:9]}: algo espera "
+                  "(¿una aprobación de `environment`?) o `gh` no responde. Revisalo a mano.", flush=True)
+            return 2
         try:
             rs = del_commit(sha)
             fallos = 0

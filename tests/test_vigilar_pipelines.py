@@ -201,3 +201,68 @@ def test_una_grave_sin_perdon_pinta_el_semaforo(monkeypatch: Any, capsys: Any) -
     assert m.dependabot() and "VIAJA A LA APP" in capsys.readouterr().out
     # Sin ningún flujo rojo ni mudo, la alerta sola pone la salida en 1.
     assert m.todos() == 1
+
+
+# --- Hallazgos de la refutación independiente del 2026-12-04 -------------------
+
+def test_el_atraso_real_de_github_no_es_silencio(monkeypatch: Any, capsys: Any) -> None:
+    """Cron diario a las 03:00 y su corrida aún no llegó a las 21:00 (GitHub atrasó 22,5 h en el kit)."""
+    codigo, salida = _informe(monkeypatch, capsys, [_corrida("2026-11-25T20:00:00Z", "success")],
+                              [{"createdAt": "2026-11-24T23:30:00Z"}])
+    assert "MUDOS (debían correr y no hay rastro): 0" in salida and codigo == 0
+
+
+@pytest.mark.parametrize("texto, esperado", [
+    ("on: push\njobs:\n", True),
+    ("on: [push, pull_request]\n", True),
+    ("on:\n    push:\n        branches: [main]\n", True),
+    ("'on':\n  schedule:\n    - cron: '0 3 * * *'\n", True),
+    ("on: [pull_request, workflow_dispatch]\n", False),
+    ("on:\n  pull_request:\njobs:\n  push:\n    runs-on: x\n", False),
+    ("on:\n  workflow_dispatch:\n    inputs:\n      push:\n        type: string\n", False),
+])
+def test_corre_solo_entiende_las_formas_de_on(texto: str, esperado: bool) -> None:
+    assert _modulo().corre_solo(texto) is esperado
+
+
+def test_un_comentario_no_perdona(tmp_path: Path, monkeypatch: Any) -> None:
+    m = _modulo()
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts/ci_npm_audit_veredicto.py").write_text(
+        "# Vacío desde el 2026-11-19: GHSA-fc5q-39xc-vjpf (picomatch) dejó de informarse.\nTOLERADOS = {}\n")
+    monkeypatch.setattr(m, "RAIZ", tmp_path)
+    assert m.perdonados() == set()
+
+
+def test_commit_ignora_las_programadas_de_dias_despues(monkeypatch: Any) -> None:
+    m = _modulo()
+    monkeypatch.setattr(m, "gh", lambda *a: [{"event": "push", "headSha": "f" * 40},
+                                            {"event": "schedule", "headSha": "f" * 40}])
+    assert [r["event"] for r in m.del_commit("f" * 40)] == ["push"]
+
+
+def test_seguir_tiene_tope_total_si_algo_espera_para_siempre(monkeypatch: Any, capsys: Any) -> None:
+    m = _modulo()
+    reloj = iter(range(0, 10**6, 600))
+    monkeypatch.setattr(m.time, "time", lambda: next(reloj))
+    monkeypatch.setattr(m.time, "sleep", lambda _: None)
+    esperando = [{"status": "waiting", "conclusion": None, "name": "Deploy", "databaseId": 1,
+                  "event": "push", "headSha": "f" * 40}]
+    miradas = iter(range(1000))
+
+    def gh_esperando(*_: str) -> List[Any]:
+        assert next(miradas) < 999, "seguir no corta: bucle sin fin"
+        return esperando
+
+    monkeypatch.setattr(m, "gh", gh_esperando)
+    assert m.seguir("f" * 40) == 2
+    assert "SIN TERMINAR" in capsys.readouterr().out
+
+
+def test_desactivado_a_mano_no_pinta_el_semaforo(monkeypatch: Any, capsys: Any) -> None:
+    m = _modulo()
+    monkeypatch.setattr(m, "gh", lambda *a: [{"name": "Viejo", "state": "disabled_manually",
+                                              "path": ".github/workflows/v.yml", "id": 1}]
+                        if a[:2] == ("workflow", "list") else [])
+    assert m.todos() == 0
+    assert "desactivado a mano" in capsys.readouterr().out

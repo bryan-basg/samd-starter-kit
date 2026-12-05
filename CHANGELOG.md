@@ -6,6 +6,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Changed
+- **Dependabot agrupa por ecosistema** (`.github/dependabot.yml`): las versiones menores y los parches de npm, pip y GitHub Actions llegan en **un PR por semana y por ecosistema**, en vez de uno por librería (el 2026-11-29 se apilaron 9). Las versiones mayores y las actualizaciones de seguridad siguen llegando sueltas, a propósito. Validado contra el esquema oficial de SchemaStore; guardián `tests/test_dependabot_agrupado.py`.
+
 ## [1.1.0] - 2026-12-04
 
 Primera versión publicada desde la 1.0.0 (2026-06-28): reúne todo lo que se acumuló en estos meses (auditorías, syncs con el proyecto de referencia, dependencias al día, ejemplos Clase B y C) más el sync del 2026-12-04.

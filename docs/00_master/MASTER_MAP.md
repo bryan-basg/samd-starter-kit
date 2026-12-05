@@ -84,6 +84,6 @@ El reglamento que gobierna a los agentes vive junto al código, no en el DHF:
 | Doc | Versión | Última actualización |
 |---|---|---|
 | MASTER_MAP | v1.18 | 2026-12-04 |
-| SOFTWARE_CONFIGURATION_MANAGEMENT_PLAN | v1.21 | 2026-12-04 |
+| SOFTWARE_CONFIGURATION_MANAGEMENT_PLAN | v1.22 | 2026-12-05 |
 | ISO_14971_RISK_MATRIX | vX.Y (plantilla; la versión la fija el proyecto derivado) | 2026-11-16 |
 | TRACEABILITY_MATRIX_SAMD | vX.Y (plantilla; la versión la fija el proyecto derivado) | 2026-11-16 |

@@ -1,0 +1,18 @@
+{
+  "_nota": "Dominios que sostienen un dato. Se compara el dominio y sus subdominios. Cualquier URL con DOI (10.xxxx/...) cuenta como científica aunque su dominio no esté acá. 'fabricantes' vale solo para precios y capacidades del propio producto, nunca para un dato clínico o normativo. Sumá los reguladores y estadísticas oficiales de TU país y los proveedores de TU stack. Ver .claude/skills/investigar/SKILL.md paso 3.",
+  "cientificas": [
+    "pubmed.ncbi.nlm.nih.gov", "ncbi.nlm.nih.gov", "europepmc.org", "doi.org", "cochranelibrary.com",
+    "nature.com", "thelancet.com", "jamanetwork.com", "bmj.com", "nejm.org", "psycnet.apa.org",
+    "link.springer.com", "onlinelibrary.wiley.com", "sciencedirect.com", "tandfonline.com",
+    "journals.sagepub.com", "liebertpub.com", "frontiersin.org", "jmir.org", "plos.org",
+    "cambridge.org", "academic.oup.com", "biomedcentral.com", "medrxiv.org", "arxiv.org"
+  ],
+  "oficiales": [
+    "who.int", "paho.org", "cdc.gov", "fda.gov", "nih.gov", "nimh.nih.gov", "hhs.gov", "nice.org.uk",
+    "eur-lex.europa.eu", "europa.eu", "ema.europa.eu", "edpb.europa.eu", "imdrf.org",
+    "iso.org", "iec.ch", "w3.org", "apa.org", "pewresearch.org", "oecd.org"
+  ],
+  "fabricantes": [
+    "anthropic.com", "claude.com", "docs.claude.com", "code.claude.com"
+  ]
+}

@@ -13,6 +13,7 @@ Estas no son limitaciones del modelo: son mecánica de las herramientas, factura
 3. **Fugas de estado entre tests con mocks globales** *(herramienta)*: los mocks de módulos globales con closure local se filtran entre archivos. Verificar la suite **COMPLETA** antes de cantar verde; el `worktree` mitiga pero no exime.
 4. **Checklist físico antes de una corrida de mutación completa** *(hardware)*: refrigeración OK, navegador cerrado, sin runners en paralelo, procesos de fondo matados, concurrencia = núcleos − 4.
 5. **Los tests killer de mutación son load-bearing** *(contrato SaMD §5.7)*: los literales empáticos, logs, etiquetas ARIA y fórmulas que un killer verifica son **contratos verificados**. Tocar el literal de producción obliga a tocar su killer en el mismo PR. Aflojar killers sin justificación SaMD documentada: prohibido.
+6. **Aflojar un control de calidad para que algo salga verde está prohibido** *(contrato SaMD §5.7)*: umbrales de cobertura o mutación, reglas de lint, rigor de tipos, avisos-como-error. Lo correcto es arreglar el código; si el control de verdad está mal, lo decide {{OWNER}}, con motivo escrito. **Y hay candado**: `.claude/scripts/candado_configs_de_calidad.py` (hook `PreToolUse` en `.claude/settings.json`) **pregunta** a {{OWNER}} en la sesión principal y **deniega** en un subagente cualquier cambio a esas configs —por herramienta de archivo o por terminal—. La lista de archivos protegidos vive en su `PROTEGIDOS`; adaptala a tu stack.
 
 ## Higiene de contexto (sesión principal y agentes)
 

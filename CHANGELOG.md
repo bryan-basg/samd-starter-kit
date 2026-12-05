@@ -6,6 +6,22 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-04
+
+Primera versión publicada desde la 1.0.0 (2026-06-28): reúne todo lo que se acumuló en estos meses (auditorías, syncs con el proyecto de referencia, dependencias al día, ejemplos Clase B y C) más el sync del 2026-12-04.
+
+### Added
+- **Candado de configs de calidad** (sync 2026-12-04, regla dura 6 nueva en `.claude/rules/orquestacion.md`): `.claude/scripts/candado_configs_de_calidad.py`, hook `PreToolUse` sobre `Edit|Write|MultiEdit|NotebookEdit|Bash`, **pregunta** al dueño en la sesión principal y **deniega** en un subagente cualquier cambio a la config de lint, tipos, cobertura o mutación (`PROTEGIDOS`), también por terminal. Aflojar la vara para que algo salga verde está prohibido: se arregla el código. Contrato: `tests/test_candado_configs_de_calidad.py` (20 casos; sabotear la lógica y desenchufar el hook rojean).
+- **Skill `/vigilar-pipelines`** (sync 2026-12-04): sigue un push hasta producción sana (`pipelines.py --seguir <sha>`) y saca la foto de TODOS los workflows: 🔴 rojos con racha y paso rojo, 🔇 programados **mudos** (debían correr y no dejaron rastro, peor que un rojo), y 🚨 **alertas graves de Dependabot sin perdón**, que pintan el semáforo igual que un rojo. Solo lectura. Rama principal por `SAMD_RAMA_PRINCIPAL` (por defecto `main`). Contrato: `tests/test_vigilar_pipelines.py` (21 casos).
+- **Skill `/trabajo-diurno`** (sync 2026-12-04): la jornada con el dueño delante — lotes limitados por presupuesto, nada se publica sin tiempo de mirar el CI después, y un «dale» cubre solo lo último recomendado.
+- **Skill `/investigar` + agente `investigador-evidencia`** (sync 2026-12-04; el equipo pasa de 12 a 13): evidencia de fuentes científicas u oficiales y recientes, refutador independiente obligatorio, clasificación de cada URL contra `fuentes_oficiales.json` y referencias APA 7 desde el registro oficial del DOI (`apa.py`). El agente no puede escribir archivos (sus herramientas no lo permiten): propone fichas y las escribe `docs-dhf`. Contrato: `tests/test_investigar.py` (11 casos, sin red).
+
+### Changed
+- **`/trabajo-nocturno`** (sync 2026-12-04): arrancar fuerte la primera ventana (lo que no se gasta antes de renovar se pierde), segundo carril cuando la cola se amontona en un archivo, no relanzar trabajo de otra ventana sin preguntarle y no hacer `cd` a una copia desde la sesión principal.
+
+### Security
+- **`cross-spawn` 7.0.6 → 7.1.2** (dependencia de desarrollo vía ESLint): tres avisos nuevos de inyección de comandos o argumentos en Windows (entre ellos GHSA-ghv9-86vm-4v8m y GHSA-m6qr-m48x-3xhh, gravedad high/critical) tenían el **Security Audit en rojo desde el 2026-12-01** (3 corridas seguidas). Dependabot no los alertaba; los vio el veredicto de `npm audit`. Mismo autor y mismas dependencias que la 7.0.6; solo cambia la entrada del lockfile.
+
 ### Added
 - **Skill `/trabajo-nocturno`** (portada del proyecto de referencia, generalizada): dejar a Claude trabajando sin supervisión con los OK pedidos **antes**, lo que la noche NO autoriza (push, deploy, producción, procesos pesados, secretos), despertadores, ficha en la memoria y reporte de la mañana. Trae un **semáforo de gasto** (`scripts/gasto.py`: < 80 % lanza, 80–90 % no lanza, ≥ 90 % para; sin dato, o con un dato de más de 15 min, dice «SIN DATO» y no da verde) con los precios oficiales leídos el 2026-11-27, y una barra de estado mínima (`scripts/barra_estado.py`) que le pasa el % real de uso. Contrato: `tests/test_gasto_trabajo_nocturno.py`.
 - **Caché de 1 h para subagentes** (`subagentPromptCacheTtl` en `.claude/settings.json`): un agente que espera más de 5 min ya no paga de nuevo la escritura de todo su contexto. El ahorro de la referencia fue simulado, no medido; Claude Code ignora el ajuste mientras la suscripción está en *overage*.
@@ -242,5 +258,6 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - **Archivos de comunidad**: Contributing, Security policy, Code of Conduct, plantillas de issues/PR.
 - README bilingüe (EN/ES) con badges, scaffolding (`frontend/`/`app/`/`tests/`) y scripts (`init_kit`, `check_doc_links`, `run_local_ci`, `sast`, `export_openapi`).
 
-[Unreleased]: https://github.com/bryan-basg/samd-starter-kit/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/bryan-basg/samd-starter-kit/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/bryan-basg/samd-starter-kit/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/bryan-basg/samd-starter-kit/releases/tag/v1.0.0

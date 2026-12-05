@@ -32,12 +32,20 @@ Push · deploy · producción (incluye consultas que escriben) · merge a la ram
 7. **Que la máquina no se duerma**: en Linux, `systemd-inhibit --what=sleep:idle:handle-lid-switch --who=claude-noche --why="…" --mode=block sleep <segundos>` en segundo plano (comprobá con `systemd-inhibit --list`); en macOS, `caffeinate -dimsu -t <segundos>`.
 8. **Avisá a las otras ventanas** qué carril y qué numeración de documentos tomás, y preguntá qué no tocar (estilo «Orquestador SaMD» §3).
 9. **Comprobá con `CronList`** y decile a {{OWNER}}: no cerrar la ventana ni usar `/clear` (los despertadores viven ahí), `/compact` sí, cargador puesto.
+10. **Arrancá fuerte la primera ventana.** Lo que una ventana de 5 h no gasta antes de renovarse **se pierde**, y la noche suele acabarse antes por la cadena autor → lentes → correctiva que por el presupuesto. Por eso:
+    * la tanda 1 sale **en el mismo turno del plan**, sin esperar al primer despertador, con el máximo que aguanta la máquina (5–6 agentes);
+    * van primero las unidades **más largas y con cadena de lentes detrás** (zona crítica), y las independientes salen **en paralelo desde el arranque**, no en cola;
+    * si a ~1 h de la renovación la ventana va por **debajo del 50 %**, lanzá la siguiente unidad independiente aunque no le toque en la cola.
+
+    Arrancar fuerte es **gastar antes, no gastar más**: el tope del OK y el semáforo siguen mandando.
+11. **Segundo carril si la cola se amontona en un archivo.** Cuando la mayor parte de la cola toca el mismo archivo (va en fila, uno detrás de otro), armá desde el plan un carril paralelo de fichas de **otros módulos**, con su contrato (lista de archivos que NO toca) y pruebas con poca concurrencia (`-n 2`), para aprovechar la ventana sin ahogar la máquina. Cada unidad verifica primero que su ficha siga viva y se salta si espera a un profesional clínico, a un dispositivo o a la nube.
 
 ## 2. `despertar` — en cada despertador, en este orden
 
 1. **Leé la ficha** (OK, lo NO autorizado, `## Avance`). Si contradice tu recuerdo, manda la ficha.
-2. **Corré `gasto.py`.** Semáforo (lo decide el **peor** entre la ventana de 5 h y la semanal): **< 80 %** lanzá · **80–90 %** no lances, revisá y documentá · **≥ 90 %** pará y esperá la renovación. «SIN DATO» (no hay dato o tiene más de 15 min) = no lances.
-3. **Retomá antes de lanzar**: un agente cortado por límite sigue con `SendMessage`, no con uno nuevo. Uno «terminado» sin su `git diff` leído **no está terminado**.
+2. **Corré `gasto.py`.** Semáforo (lo decide el **peor** entre la ventana de 5 h y la semanal): **< 80 %** lanzá · **80–90 %** no lances, revisá y documentá · **≥ 90 %** pará y esperá la renovación. «SIN DATO» (no hay dato o tiene más de 15 min) = no lances. Si falta ~1 h para renovar y la ventana va por debajo del 50 %, aplicá el paso 10 de `plan`.
+3. **Retomá antes de lanzar**: un agente cortado por límite sigue con `SendMessage`, no con uno nuevo. Uno «terminado» sin su `git diff` leído **no está terminado**. **Trabajo de OTRA ventana no se relanza sin preguntarle** (`ListAgents` / mensaje a esa sesión): archivos quietos no prueban que su agente murió, y dos agentes escribiendo la misma copia es el choque garantizado.
+   **En la sesión principal no hagas `cd` a una copia o worktree**: usá `git -C <copia>` y rutas absolutas. Cada cambio de carpeta puede re-inyectar instrucciones de proyecto que se pagan en cada turno siguiente.
 4. **Mirá la máquina**: CI en un runner local, otras ventanas, memoria. **5–6 agentes a la vez** como máximo. Con el CI corriendo, nada de pruebas.
 5. **Lanzá una tanda** (`/tandas-agentes` + `/anti-drift`; lentes adversariales en zona crítica). Con commits locales sin push, la base del worktree se arma a mano: `isolation: worktree` nace de la rama remota, no de tus commits locales.
 6. **Al volver cada agente**: diff real → pruebas del directorio → sabotaje de lógica **y** de enchufe (`CLAUDE.md` §ANÁLISIS DE IMPACTO) elegido por otro agente → trazabilidad en el mismo commit local (`git commit -m <msg> -- <rutas>`).

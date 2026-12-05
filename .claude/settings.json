@@ -13,6 +13,16 @@
             "timeout": 5
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" && python3 .claude/scripts/candado_configs_de_calidad.py",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "PostToolUse": [

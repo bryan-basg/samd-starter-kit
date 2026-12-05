@@ -7,9 +7,9 @@
 
 ### A starter kit to build Software as a Medical Device (SaMD) with a team of AI agents.
 
-**12 agents · 23 skills · 50+ DHF documents · 16 CI workflows**
+**13 agents · 26 skills · 50+ DHF documents · 16 CI workflows**
 
-[![Version](https://img.shields.io/badge/version-1.0.0-informational.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.1.0-informational.svg)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![CI](https://github.com/bryan-basg/samd-starter-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/bryan-basg/samd-starter-kit/actions/workflows/ci.yml)
 [![Security Audit](https://github.com/bryan-basg/samd-starter-kit/actions/workflows/security-audit.yml/badge.svg)](https://github.com/bryan-basg/samd-starter-kit/actions/workflows/security-audit.yml)
@@ -19,7 +19,7 @@
 
 **English · [Español](README.es.md)**
 
-[Quickstart](#60-second-quickstart) · [Getting started](GETTING_STARTED.md) · [Docs site](https://bryan-basg.github.io/samd-starter-kit/) · [The 12 agents](#the-12-agent-team) · [Worked example](examples/auralog/) · [Discussions](https://github.com/bryan-basg/samd-starter-kit/discussions) · [Contributing](CONTRIBUTING.md)
+[Quickstart](#60-second-quickstart) · [Getting started](GETTING_STARTED.md) · [Docs site](https://bryan-basg.github.io/samd-starter-kit/) · [The 13 agents](#the-13-agent-team) · [Worked example](examples/auralog/) · [Discussions](https://github.com/bryan-basg/samd-starter-kit/discussions) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
@@ -66,9 +66,9 @@ bash scripts/init_kit.sh          # interactive & re-runnable: fills the {{...}}
 |---|---|---|
 | **Agent ruleset** | `CLAUDE.md` | The **core**: "Rule 0" (SaMD is the absolute priority) + how the agent works, empathy, boy scout, impact analysis and block closure. |
 | **Per-layer rules** | `.claude/rules/` | The rest of the ruleset: five **path-scoped** rules (backend, clinical UX, testing, CI, docs) that load only when that layer is touched, plus two cross-cutting ones (hard execution rules, commands). What only the main session needs lives in the output style `.claude/output-styles/orquestador.md`. |
-| **Team of 12 agents** | `.claude/agents/` | Per-layer specialists — see [the team](#the-12-agent-team). |
-| **Skills & commands** | `.claude/skills/`, `.claude/commands/` | 23 reusable procedures, e.g. `/samd-trace` (impact analysis before declaring anything "fixed"), `/anti-drift`, `/ola-mutation`, `/cierre-bloque`, `/ci-rojo`, `/tandas-agentes`, `/trabajo-nocturno`, `/revision-visual`. |
-| **Mechanical hooks** | `.claude/settings.json`, `.claude/scripts/` | Guardrails that don't depend on the agent remembering: a `PreToolUse` lock stops a **subagent** from running the full suite or a heavy process (mutation, fuzz, E2E) on your machine, and the **clinical watcher** (`PostToolUse`) checks what changed on disk after every edit *or terminal command*, logs each change to a clinical/critical module (local file, outside git), reminds the agent of the traceability it owes and hands it the layer's rules when the layer was touched from the terminal. If the watcher fails, it says so. |
+| **Team of 13 agents** | `.claude/agents/` | Per-layer specialists — see [the team](#the-13-agent-team). |
+| **Skills & commands** | `.claude/skills/`, `.claude/commands/` | 26 reusable procedures, e.g. `/samd-trace` (impact analysis before declaring anything "fixed"), `/anti-drift`, `/ola-mutation`, `/cierre-bloque`, `/ci-rojo`, `/tandas-agentes`, `/trabajo-diurno` and `/trabajo-nocturno` (the working day with you present, and the unattended night), `/vigilar-pipelines` (follow a push to healthy production and catch red, silent scheduled and Dependabot-critical workflows), `/investigar` (evidence from scientific or official sources, refuted and cited in APA 7 from the DOI), `/revision-visual`. |
+| **Mechanical hooks** | `.claude/settings.json`, `.claude/scripts/` | Guardrails that don't depend on the agent remembering: a `PreToolUse` lock stops a **subagent** from running the full suite or a heavy process (mutation, fuzz, E2E) on your machine, and the **clinical watcher** (`PostToolUse`) checks what changed on disk after every edit *or terminal command*, logs each change to a clinical/critical module (local file, outside git), reminds the agent of the traceability it owes and hands it the layer's rules when the layer was touched from the terminal. If the watcher fails, it says so. A third lock **asks you** before anyone loosens a quality control (lint, type, coverage or mutation config) and **denies** it to a subagent: the fix is the code, not a lower bar. |
 | **Multi-agent workflow** | `.claude/workflows/` | `samd-review`: diff review across risk dimensions with adversarial verification. |
 | **Development protocol** | `.agents/workflows/` | Agent-agnostic mirror of the stable process. |
 | **Memory** | `memory/MEMORY.md` | The agent's persistent memory structure. |
@@ -116,10 +116,10 @@ And a handful of **hard rules** that a better model does not override:
 - Identity comes only from the token (JWT-only) — never `user_id` from the client.
 - Errors never expose tracebacks to the user — empathetic messages + correct HTTP code.
 
-## The 12-agent team
+## The 13-agent team
 
 <details>
-<summary><b>See what each agent covers</b> (12 specialists, one per layer)</summary>
+<summary><b>See what each agent covers</b> (13 specialists, one per layer)</summary>
 
 | Agent | Layer | Use it for |
 |---|---|---|
@@ -135,6 +135,7 @@ And a handful of **hard rules** that a better model does not override:
 | `docs-dhf` | Regulatory (writes) | Materializes DHF updates: Master Map, risk matrix, traceability, RFCs. |
 | `i18n-translations` | i18n | Locales across all languages, key parity, anti "copied-untranslated" auditing, pre-certification clinical glossary. |
 | `mobile-native` | Mobile | Packaging the web client as a native app (Capacitor/RN/equiv.), native plugins/auth/storage, push, build/sign/distribution. |
+| `investigador-evidencia` | External evidence | "What does the evidence say about X?": scientific or official sources, newest first, APA 7 citations. Read-only: it cannot write files; `docs-dhf` writes what it proposes. |
 
 </details>
 

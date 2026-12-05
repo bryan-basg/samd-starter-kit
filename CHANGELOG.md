@@ -7,6 +7,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 ## [Unreleased]
 
 ### Changed
+- **Dependabot agrupa por ecosistema** (`.github/dependabot.yml`): las versiones menores y los parches de npm, pip y GitHub Actions llegan en **un PR por semana y por ecosistema**, en vez de uno por librería (el 2026-11-29 se apilaron 9). Las versiones mayores y las actualizaciones de seguridad siguen llegando sueltas, a propósito. Validado contra el esquema oficial de SchemaStore; guardián `tests/test_dependabot_agrupado.py`.
 - **Portada del README con fondo transparente** (`.github/social-preview.png` y `-dark.png`): se apoya sobre el fondo de quien la muestre en vez de pintar un rectángulo blanco o azul noche. Siguen siendo dos (texto oscuro para el tema claro, claro para el oscuro); la fuente `.github/social-preview.src.html` documenta el flag de Chrome que hace falta para regenerarlas sin fondo.
 
 ## [1.1.0] - 2026-12-04

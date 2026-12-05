@@ -4,11 +4,18 @@
   social-preview-dark.png (oscuro). Edita ESTE archivo y regenera las dos:
 
     google-chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 \
+      --default-background-color=00000000 \
       --window-size=1280,640 --screenshot=.github/social-preview.png \
       "file://$PWD/.github/social-preview.src.html"
     google-chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 \
+      --default-background-color=00000000 \
       --window-size=1280,640 --screenshot=.github/social-preview-dark.png \
       "file://$PWD/.github/social-preview.src.html#dark"
+
+  FONDO TRANSPARENTE a propósito (pedido del dueño, 2026-12-05): la portada se apoya sobre el
+  fondo de quien la muestre. Por eso siguen siendo DOS: el texto oscuro (claro) y el texto
+  claro (oscuro); el README elige con <picture> según el tema. Sin el flag
+  `--default-background-color=00000000`, Chrome pinta blanco aunque la página no tenga fondo.
 
   Sin cifras a propósito: envejecen. El símbolo es docs/assets/logo.svg.
 -->
@@ -17,10 +24,10 @@
 <meta charset="utf-8">
 <title>SaMD Starter Kit — social preview</title>
 <style>
-  :root { --bg: #ffffff; --ink: #0f172a; --muted: #475569; }
-  body.dark { --bg: #0b1120; --ink: #f1f5f9; --muted: #a3b1c2; }
+  :root { --bg: transparent; --ink: #0f172a; --muted: #475569; }
+  body.dark { --ink: #f1f5f9; --muted: #a3b1c2; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 1280px; height: 640px; overflow: hidden; }
+  html, body { width: 1280px; height: 640px; overflow: hidden; background: transparent; }
   body { font-family: "Liberation Sans", Arial, Helvetica, sans-serif; color: var(--ink); background: var(--bg); display: flex; align-items: center; justify-content: center; gap: 72px; }
   .logo { width: 340px; height: 340px; flex: none; }
   h1 { font-size: 112px; line-height: 104px; font-weight: 800; letter-spacing: -4.5px; }

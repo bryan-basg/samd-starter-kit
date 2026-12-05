@@ -6,6 +6,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Changed
+- **Portada del README con fondo transparente** (`.github/social-preview.png` y `-dark.png`): se apoya sobre el fondo de quien la muestre en vez de pintar un rectángulo blanco o azul noche. Siguen siendo dos (texto oscuro para el tema claro, claro para el oscuro); la fuente `.github/social-preview.src.html` documenta el flag de Chrome que hace falta para regenerarlas sin fondo.
+
 ## [1.1.0] - 2026-12-04
 
 Primera versión publicada desde la 1.0.0 (2026-06-28): reúne todo lo que se acumuló en estos meses (auditorías, syncs con el proyecto de referencia, dependencias al día, ejemplos Clase B y C) más el sync del 2026-12-04.

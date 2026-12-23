@@ -42,9 +42,18 @@ EMPHASIS_RE = re.compile(r"(\*\*|\*|__|_)")
 
 
 def clean_heading_text(raw: str) -> str:
-    text = CODE_RE.sub(r"\1", raw)
+    """El contenido de un span de código es literal (CommonMark): se aparta ANTES de
+    limpiar enlaces y énfasis, así `` `risk_level` `` conserva su ``_`` como en GitHub."""
+    codigos: list[str] = []
+
+    def apartar(match: re.Match[str]) -> str:
+        codigos.append(match.group(1))
+        return f"\x00{len(codigos) - 1}\x00"
+
+    text = CODE_RE.sub(apartar, raw)
     text = LINK_RE.sub(r"\1", text)
-    return EMPHASIS_RE.sub("", text)
+    text = EMPHASIS_RE.sub("", text)
+    return re.sub(r"\x00(\d+)\x00", lambda match: codigos[int(match.group(1))], text)
 
 
 def github_slug(text: str) -> str:

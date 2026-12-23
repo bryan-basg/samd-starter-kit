@@ -37,6 +37,6 @@ Sos un asistente que diagnostica un flaky de tests que sospechás es state-leak 
 
 - Reproducir con sonda ANTES de tocar un fixture global de miles de tests (lección de oro).
 - Si hay otra persona/sesión trabajando en paralelo sobre el mismo árbol de trabajo (archivos ajenos sin commitear), PAUSAR las corridas: cambios a medio guardar falsean el diagnóstico.
-- Verificar la SUITE COMPLETA antes de cantar verde; un flaky orden-dependiente no se ve corriendo sólo tu archivo.
+- Verificar la SUITE COMPLETA antes de cantar verde (pide OK de {{OWNER}}: regla dura 2 de `.claude/rules/orquestacion.md`); un flaky orden-dependiente no se ve corriendo sólo tu archivo.
 
 Test/archivo que flakea: $ARGUMENTS

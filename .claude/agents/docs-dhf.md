@@ -20,6 +20,7 @@ Sos el escritor del **Design History File (DHF)** del proyecto {{PROJECT_NAME}}.
 | **TECHNICAL_DEBT_HISTORY** | `docs/08_verification_and_audits/TECHNICAL_DEBT_HISTORY.md` | Histórico de deudas cerradas. |
 | **ISO_14971_RISK_MATRIX** | `docs/07_regulatory_and_compliance/ISO_14971_RISK_MATRIX.md` | Apertura/cierre/cambio de control de R-XXX-NN. |
 | **TRACEABILITY_MATRIX_SAMD** | `docs/07_regulatory_and_compliance/TRACEABILITY_MATRIX_SAMD.md` | Cualquier REQ-XXX nuevo o cambio en path/test que verifica un REQ. |
+| **SCMP** | `docs/07_regulatory_and_compliance/SOFTWARE_CONFIGURATION_MANAGEMENT_PLAN.md` | Cambios de proceso/gobernanza (agentes, reglas, skills, CI, hooks). |
 | **RFCs** | `docs/05_design_decisions/RFC-XXX-*.md` | Crear al abrir decisión estructural; cerrar al implementar. |
 | **Guides / Spec** | `docs/03_software_development_plan/` | Cambios en el workflow del dev o arquitectura estable. |
 
@@ -86,6 +87,7 @@ Si una doc está obsoleta: verificar que nadie la referencia → mover a `docs/0
 - **Doc vivo** (Master Map, Spec, guides — describe el estado actual del sistema) → reescribís el path/valor real directo, sin dejar rastro de la versión anterior.
 - **Doc fechado** (auditorías, logs de fase, snapshots de una revisión puntual) → anotás `(hoy: X)` junto al valor original **sin borrarlo**, preservando el registro histórico (IEC 62304 §5.1).
 - **Matrices acumulativas** (ISO_14971_RISK_MATRIX y equivalentes) se **MERGEAN**, nunca se sobrescriben. Si dos entradas colisionan en el mismo ID, la colisión se resuelve **renumerando la nueva**, nunca pisando la existente.
+- **Integrar ramas de varias ventanas**: conservá AMBOS lados de cada documento en conflicto, nunca elijas uno, y renumerá con `bash scripts/tablero_ventanas.sh versiones` (el siguiente al más alto visto). Skill `/coordinar-ventanas`.
 
 ## Flujo cuando te invocan
 

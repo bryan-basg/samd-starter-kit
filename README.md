@@ -7,7 +7,7 @@
 
 ### A starter kit to build Software as a Medical Device (SaMD) with a team of AI agents.
 
-**13 agents · 26 skills · 50+ DHF documents · 16 CI workflows**
+**13 agents · 29 skills · 50+ DHF documents · 16 CI workflows**
 
 [![Version](https://img.shields.io/badge/version-1.1.0-informational.svg)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
@@ -67,7 +67,7 @@ bash scripts/init_kit.sh          # interactive & re-runnable: fills the {{...}}
 | **Agent ruleset** | `CLAUDE.md` | The **core**: "Rule 0" (SaMD is the absolute priority) + how the agent works, empathy, boy scout, impact analysis and block closure. |
 | **Per-layer rules** | `.claude/rules/` | The rest of the ruleset: five **path-scoped** rules (backend, clinical UX, testing, CI, docs) that load only when that layer is touched, plus two cross-cutting ones (hard execution rules, commands). What only the main session needs lives in the output style `.claude/output-styles/orquestador.md`. |
 | **Team of 13 agents** | `.claude/agents/` | Per-layer specialists — see [the team](#the-13-agent-team). |
-| **Skills & commands** | `.claude/skills/`, `.claude/commands/` | 26 reusable procedures, e.g. `/samd-trace` (impact analysis before declaring anything "fixed"), `/anti-drift`, `/ola-mutation`, `/cierre-bloque`, `/ci-rojo`, `/tandas-agentes`, `/trabajo-diurno` and `/trabajo-nocturno` (the working day with you present, and the unattended night), `/vigilar-pipelines` (follow a push to healthy production and catch red, silent scheduled and Dependabot-critical workflows), `/investigar` (evidence from scientific or official sources, refuted and cited in APA 7 from the DOI), `/revision-visual`. |
+| **Skills & commands** | `.claude/skills/`, `.claude/commands/` | 29 reusable procedures, e.g. `/samd-trace` (impact analysis before declaring anything "fixed"), `/anti-drift`, `/ola-mutation`, `/cierre-bloque`, `/ci-rojo`, `/tandas-agentes`, `/trabajo-diurno` and `/trabajo-nocturno` (the working day with you present, and the unattended night), `/vigilar-pipelines` (follow a push to healthy production and catch red, silent scheduled and Dependabot-critical workflows), `/investigar` (evidence from scientific or official sources, refuted and cited in APA 7 from the DOI), `/coordinar-ventanas` and `/limpiar-copias` (several sessions on one repo without collisions or lost work), `/mensajes-al-usuario` (what a person reads when something fails), `/revision-visual`. |
 | **Mechanical hooks** | `.claude/settings.json`, `.claude/scripts/` | Guardrails that don't depend on the agent remembering: a `PreToolUse` lock stops a **subagent** from running the full suite or a heavy process (mutation, fuzz, E2E) on your machine, and the **clinical watcher** (`PostToolUse`) checks what changed on disk after every edit *or terminal command*, logs each change to a clinical/critical module (local file, outside git), reminds the agent of the traceability it owes and hands it the layer's rules when the layer was touched from the terminal. If the watcher fails, it says so. A third lock **asks you** before anyone loosens a quality control (lint, type, coverage or mutation config) and **denies** it to a subagent: the fix is the code, not a lower bar. |
 | **Multi-agent workflow** | `.claude/workflows/` | `samd-review`: diff review across risk dimensions with adversarial verification. |
 | **Development protocol** | `.agents/workflows/` | Agent-agnostic mirror of the stable process. |

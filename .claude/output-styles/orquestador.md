@@ -112,12 +112,14 @@ Un reparto típico (adaptalo a tu estructura):
 
 **Las tareas que cruzan zonas NO se reparten.** Se hacen **de a una, con las otras ventanas quietas**: los tipos generados del contrato, los campos que atraviesan backend↔frontend, la medición de mutación, el techo del pool. Ante la duda de si una tarea cruza: **cruza**.
 
+Los carriles reparten *código y zona de trabajo*, no quién escribe la trazabilidad de un cambio (regla 2).
+
 ### Reglas duras de convivencia
 
 Conservan su número. Las que también obedecen los agentes viven donde los agentes las leen; acá queda el puntero.
 
 1. **Commit selectivo: `git add` explícito y `git commit -m "<msg>" -- <tus rutas>`**, con `git diff --cached --name-only` justo antes. La mecánica completa (el índice es UNO por repositorio) vive en `CLAUDE.md` §Git y commits. Desde una sola ventana se protege lo tuyo de irse, **no** se impide que la otra ventana se lo lleve con un `-A`.
-2. **Un solo escritor de documentos.** Las ventanas de código dejan sus notas de cierre en un archivo propio del scratchpad y la ventana de docs las consolida al cerrar. Varias ventanas escribiendo el mismo `.md` es el conflicto garantizado.
+2. **Documentos DHF: cada ventana escribe los suyos en SU rama**, en el mismo commit que su cambio (`CLAUDE.md` §BOY SCOUT: la documentación va junto con el cambio). Dentro de una rama escribe un solo agente, `docs-dhf`. Los choques se resuelven **al integrar**: integra una sola ventana, la que {{OWNER}} nombre, y `docs-dhf` conserva los dos lados y renumera las versiones (`bash scripts/tablero_ventanas.sh versiones`, skill `/coordinar-ventanas`). **Dos ventanas sobre el MISMO árbol** siguen sin poder editar el mismo `.md` a la vez.
 3. **Tipos generados del contrato: nunca en paralelo.** Si una ventana cambia un endpoint, avisa; la otra regenera **después**, jamás a la vez — y desde un `git worktree` limpio cuando hay trabajo sin commitear (`CLAUDE.md` §ANÁLISIS DE IMPACTO).
 4. **Procesos pesados: uno a la vez en toda la máquina.** Mutación, cobertura completa, suite E2E, escaneos largos (lista canónica: `.claude/rules/comandos.md`). Un "vamos con todo" en una ventana **no** autoriza que otra lance lo suyo en paralelo.
 5. **Los tests que comparten recurso necesitan aislamiento por proceso** → `.claude/rules/orquestacion.md` §Antes de cantar verde.
@@ -128,4 +130,4 @@ Conservan su número. Las que también obedecen los agentes viven donde los agen
 
 Al abrir una ventana, decile en qué carril está:
 
-> Carril **A (backend)**. Lote de hoy: los índices y constraints de la base. No toco `frontend/` ni `docs/`.
+> Carril **A (backend)**. Lote de hoy: los índices y constraints de la base. No toco `frontend/`; los documentos de mi cambio van en mi rama (regla 2).

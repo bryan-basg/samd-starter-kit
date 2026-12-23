@@ -30,7 +30,7 @@ Push · deploy · producción (incluye consultas que escriben) · merge a la ram
 5. **Escribí la ficha** en la memoria del agente (`project_noche_<tema>_<fecha>.md` + su línea en `MEMORY.md`, skill `/memoria`): encargo y OK literales, lo NO autorizado, calibración, ventanas, cola, qué tocan las otras ventanas, estado operativo y `## Avance`. **La ficha es el plan**: sobrevive a compactar; la conversación no.
 6. **Despertadores** (`CronCreate`, de un solo disparo): arranque · uno ~6 min después de **cada renovación** · un control a mitad de cada ventana · cierre. Minutos que no sean :00 ni :30. Cada orden dice «invocá `/trabajo-nocturno despertar` y leé la ficha X»; la de cierre lleva la orden completa.
 7. **Que la máquina no se duerma**: en Linux, `systemd-inhibit --what=sleep:idle:handle-lid-switch --who=claude-noche --why="…" --mode=block sleep <segundos>` en segundo plano (comprobá con `systemd-inhibit --list`); en macOS, `caffeinate -dimsu -t <segundos>`.
-8. **Avisá a las otras ventanas** qué carril y qué numeración de documentos tomás, y preguntá qué no tocar (estilo «Orquestador SaMD» §3).
+8. **Avisá a las otras ventanas** qué carril y qué numeración de documentos tomás, y preguntá qué no tocar (estilo «Orquestador SaMD» §3); y dejalo en el tablero: `bash scripts/tablero_ventanas.sh ver` y `versiones` antes de elegir, `declarar noche <rama> "<qué toca>"` al empezar y `cerrar noche` en el cierre (skill `/coordinar-ventanas`).
 9. **Comprobá con `CronList`** y decile a {{OWNER}}: no cerrar la ventana ni usar `/clear` (los despertadores viven ahí), `/compact` sí, cargador puesto.
 10. **Arrancá fuerte la primera ventana.** Lo que una ventana de 5 h no gasta antes de renovarse **se pierde**, y la noche suele acabarse antes por la cadena autor → lentes → correctiva que por el presupuesto. Por eso:
     * la tanda 1 sale **en el mismo turno del plan**, sin esperar al primer despertador, con el máximo que aguanta tu máquina (el mismo tope del paso 4 de `despertar`);
@@ -53,7 +53,7 @@ Push · deploy · producción (incluye consultas que escriben) · merge a la ram
 
 **Zona crítica de noche:** si un lente dice «rompe» y no se resuelve en **una** vuelta correctiva, la unidad queda **sin commit**, con el hallazgo escrito. Nadie desempata por {{OWNER}}.
 
-**Suite completa** (si tiene OK): una vez, árbol quieto, CI terminado, otras ventanas quietas, cero agentes corriendo. Si la máquina nunca se desocupa, **no se corre y se dice**. Un rojo se diagnostica; no se tapa ni se relanza hasta que salga verde.
+**Suite completa** (si tiene OK): una vez, con `bash scripts/tablero_ventanas.sh pesado noche -- <comando>`, árbol quieto, CI terminado, otras ventanas quietas, cero agentes corriendo. Si la máquina nunca se desocupa, **no se corre y se dice**. Un rojo se diagnostica; no se tapa ni se relanza hasta que salga verde.
 
 ## 3. `cierre` — la mañana
 

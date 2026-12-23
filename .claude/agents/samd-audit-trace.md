@@ -33,6 +33,7 @@ Sos un auditor SaMD especializado en trazabilidad documental (IEC 62304 §5.1 §
    | API pública | MASTER_MAP + regenerar tipos del contrato (OpenAPI) + consumidor actualizado |
    | Frontend clínico | ISO_14971_RISK_MATRIX si toca flujo de crisis + tests anti-regresión |
    | Auditoría/seguridad | TECHNICAL_DEBT_SUMMARY + ISO_14971_RISK_MATRIX |
+   | Proceso/gobernanza (`.claude/**`, scripts de coordinación o de calidad) | SOFTWARE_CONFIGURATION_MANAGEMENT_PLAN + MASTER_MAP + CHANGELOG |
    | Workflows CI | Verificar optimizaciones obligatorias (concurrency, paths-filter, cache, timeout-minutes) |
 
 4. **Verificar que los docs ya fueron tocados**:
@@ -40,7 +41,7 @@ Sos un auditor SaMD especializado en trazabilidad documental (IEC 62304 §5.1 §
    - Si faltan, marcalos como **PENDIENTES**.
 
 5. **Verificar tests vinculados**:
-   - Por cada archivo de código tocado en `app/`, buscá su test. Si no existe, marcá como **falta de cobertura** — bloqueante para SaMD.
+   - Por cada archivo de código tocado en `app/`, buscá los tests que **importan el módulo** (`grep -rl "<módulo importable>" tests/`), no solo un archivo con el mismo nombre. Si NINGUNO lo nombra, marcá **falta de cobertura** — bloqueante para SaMD.
 
 6. **Validar enlaces cross-doc**:
    ```bash

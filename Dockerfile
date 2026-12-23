@@ -8,7 +8,7 @@
 # (el del índice multi-arquitectura). Dependabot (`docker` en `.github/dependabot.yml`)
 # propone el digest nuevo cuando la etiqueta avanza. Guardián:
 # `tests/test_workflows_pineados_a_sha.py::test_toda_imagen_de_contenedor_esta_pineada_a_digest`.
-FROM python:3.12-slim@sha256:4840d514c583a4d3d8cad3940e68dee6f0f6f3635c12fcd0a3d74c21a5b93a54
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 
 # No escribir .pyc y flush inmediato de logs (mejor diagnóstico en contenedor).
 ENV PYTHONDONTWRITEBYTECODE=1 \

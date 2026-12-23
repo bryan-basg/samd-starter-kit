@@ -79,3 +79,17 @@ def test_el_agente_manda_leer_la_regla_de_su_capa(agente, regla):
         f"{agente} no manda leer .claude/rules/{regla} antes de trabajar"
     )
     assert (ROOT / ".claude" / "rules" / regla).is_file()
+
+
+COMANDOS = sorted((ROOT / ".claude" / "commands").glob("*.md"))
+
+
+@pytest.mark.parametrize("comando", COMANDOS, ids=lambda p: p.stem)
+def test_el_comando_es_un_puntero_a_su_skill(comando):
+    """El procedimiento tiene una sola copia: la skill. Dos copias divergen sin avisar."""
+    skill = ROOT / ".claude" / "skills" / comando.stem / "SKILL.md"
+    if not skill.is_file():
+        return  # un comando propio, sin skill, lleva su procedimiento adentro
+    texto = comando.read_text(encoding="utf-8")
+    assert f".claude/skills/{comando.stem}/SKILL.md" in texto or f"skill `/{comando.stem}`" in texto
+    assert len(texto) < 2_500, f"{comando.name} vuelve a copiar el procedimiento de su skill"

@@ -5,50 +5,36 @@ description: Levanta el stack local completo (emuladores/servicios de {{CLOUD_ST
 
 # arrancar-stack-local — levantar el entorno de desarrollo local
 
-Levanta el entorno de desarrollo local de {{PROJECT_NAME}} en orden, con login funcional, tal como quedó validado la última vez que alguien del equipo lo levantó desde cero.
-
-## Cuándo usarla
-
-- El usuario pide arrancar/levantar/prender el stack local (emuladores + backend + frontend).
-- Necesitás reproducir un bug o probar un cambio end-to-end y el stack no está corriendo.
-- Vas a grabar una captura o hacer una verificación manual que requiere login funcional.
-- El login local falla o los usuarios de prueba no existen/no tienen la password esperada.
-
-## Procedimiento (en este orden exacto)
+Levantá en este orden, y completá los marcadores la primera vez con los comandos reales de tu proyecto:
 
 ```bash
-# 1. Emuladores/servicios locales de auth + datos (ej. Firebase emulators, LocalStack, docker-compose de {{DB_STACK}})
-cd <ruta del repo>
+# 1. Emuladores/servicios locales de auth y datos (Firebase emulators, LocalStack, docker-compose de {{DB_STACK}}…)
 <comando de arranque de emuladores de {{CLOUD_STACK}}> &
 
-# 2. Backend {{BACKEND_STACK}} con las env vars críticas del entorno local
-<VAR_CRITICA_1>=<valor> \
-  <VAR_CRITICA_2>=<valor> \
-  <comando de arranque del backend, ej. uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload> &
+# 2. Backend {{BACKEND_STACK}}, con el entorno virtual activo y sus variables locales
+SKIP_MIGRATIONS=true <HOST_DEL_EMULADOR_DE_AUTH>=127.0.0.1:9111 \
+  <arranque del backend, ej. uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload> &
 
 # 3. Frontend {{FRONTEND_STACK}}
 cd frontend && npm run dev &
 
-# 4. Sembrar / sincronizar usuarios BD <-> emulador de auth (password unificada de dev)
+# 4. Sembrar usuarios BD <-> emulador de auth (password única de desarrollo)
 python3 scripts/maintenance/<script_de_reset_de_usuarios>.py
 ```
 
-Si el backend tira `ModuleNotFoundError` engañoso al correr tests o levantar el server, activá primero el entorno virtual/gestor de dependencias del proyecto (síntoma clásico de correr el intérprete global en vez del del venv/entorno del repo).
+## Qué falla si te saltás algo
 
-## Por qué cada env var (no las omitas)
+- **Sin saltar migraciones**: con heads paralelos sin unir, el backend se queda atascado al arrancar. Esa deuda se anota, no se deja como «magia».
+- **Sin el host del emulador de auth**: el backend valida contra el servicio real y rechaza los tokens del emulador. Falta la variable, no código nuevo.
+- **Sin sembrar**: quedan passwords viejas o «el email ya existe», y parece que el login no funciona. El script borra del emulador lo que no está en la lista canónica y recrea el resto.
+- **`ModuleNotFoundError`**: estás usando el intérprete global, no el del entorno virtual.
 
-- **Flag de "saltar migraciones" en local** (ej. `SKIP_MIGRATIONS=true`): si el árbol de migraciones local tiene heads paralelos sin mergear, o simplemente no querés que el arranque local dispare migraciones contra tu BD de desarrollo, el backend puede quedar atorado en el startup esperando resolver ese estado. Documentá cualquier deuda de este tipo como pendiente explícito en vez de dejar que sea "magia" que alguien tiene que redescubrir.
-- **Host del emulador de autenticación** (ej. `FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9111` o el equivalente de tu proveedor de auth): sin este flag, el backend valida los tokens contra el servicio de auth real y rechaza los tokens emitidos por el emulador local (porque llevan un algoritmo/firma distinta). La rama de código que acepta tokens de emulador normalmente ya existe en el servicio de verificación de auth — lo que falta es setear la variable, no escribir código nuevo.
-- **Password unificada de desarrollo**: el script de reset/siembra de usuarios debería borrar del emulador los usuarios que no estén en la lista canónica y recrear los de referencia con una password fija conocida. Sin correrlo, el alta de usuario puede fallar en silencio (ej. "el email ya existe") y dejar passwords viejas de una corrida anterior, lo que se disfraza de "el login no funciona" cuando en realidad es un dato sembrado obsoleto.
+## Usuarios de prueba
 
-## Usuarios canónicos de referencia
+La tabla vive en el repo, no en la cabeza de nadie: al menos un administrador, un usuario final y uno por cada rol del dominio, todos con la misma password de desarrollo. **El script de siembra es la fuente de verdad**: no inventes emails ni los copies de otro proyecto.
 
-Definí en el repo (no en la cabeza de cada dev) una tabla de usuarios de prueba con rol y propósito — típicamente al menos: una cuenta admin/dueño del proyecto, una cuenta de usuario final típico, y una cuenta por cada rol adicional relevante al dominio (ej. un rol profesional/operador si el producto lo tiene). Todas con la misma password de desarrollo para no tener que recordar credenciales distintas.
+**Trampa**: si el frontend tiene una variable que fuerza un estado especial para «cuentas de tester» (p. ej. repetir el onboarding), no pongas ahí tu cuenta diaria. Si «el onboarding sale aunque la BD diga que se completó», mirá esa variable antes que el código.
 
-Nota: los emails/dominios exactos son los que defina el script de siembra del repo (fuente de verdad) — no los inventes ni los copies de otro proyecto.
+## Al terminar
 
-## Trampa a vigilar: variables de entorno de testing que fuerzan estados especiales
-
-Si el frontend tiene una variable de entorno (gitignored, ej. `VITE_ONBOARDING_TESTER_EMAIL` o similar) que fuerza un comportamiento especial para "cuentas de tester" (por ejemplo, repetir el onboarding en cada login para poder grabarlo de nuevo), tené cuidado de no meter ahí la cuenta que usás como tu login habitual de trabajo diario — vas a terminar viendo ese comportamiento especial todo el tiempo y vas a perder horas pensando que es un bug de lógica de negocio cuando es simplemente esa variable. Si reaparece un síntoma tipo "el onboarding/flujo especial sale aunque la BD diga que ya se completó", revisá primero esa variable antes de tocar código.
-
-Al terminar, reportá qué procesos quedaron corriendo y en qué puertos (emuladores, backend, frontend). No dejes procesos de desarrollo colgados sin avisar.
+Reportá qué procesos quedaron corriendo y en qué puertos. No dejes procesos colgados sin avisar.

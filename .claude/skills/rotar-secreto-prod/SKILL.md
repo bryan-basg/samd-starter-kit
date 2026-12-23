@@ -3,54 +3,41 @@ name: rotar-secreto-prod
 description: Rota un secreto/llave en producción ({{CLOUD_STACK}} → consumidor → redeploy → verificar); para una llave de cifrado de datos sensibles incluye promover la llave nueva y re-cifrar el backlog. Úsala cuando el usuario pida rotar, renovar o "cambiar" un secreto/API key/llave de cifrado que ya vive en el gestor de secretos de producción, cuando un secreto quedó expuesto en una salida de agente o log, o cuando toque endurecer un cron/scheduler que hoy usa un secreto compartido en texto plano.
 ---
 
-# rotar-secreto-prod — Rotación de un secreto en producción
+# rotar-secreto-prod — rotar un secreto en producción
 
-Base: la plataforma cloud lee los secretos desde su gestor de secretos y SÓLO al arrancar el contenedor/proceso (no en caliente), así que rotar sin redeploy no cambia nada en prod. La lista de secretos consumidos por el backend vive en el workflow/manifiesto de deploy del backend (variables típicas: cadena de conexión a base de datos, llave de firma de sesión, credenciales de proveedores externos, llaves de cifrado en reposo).
+El servicio lee los secretos **solo al arrancar**: rotar sin redeploy no cambia nada. La lista de los que consume el backend vive en su manifiesto de deploy.
 
-## Cuándo usarla
+**Permisos**: el clasificador no deja al agente subir una versión de un secreto vivo (ni con OK verbal), ni hacer el primer redeploy tras un OK vago. Preparás el comando y lo corre {{OWNER}}.
 
-- El usuario pide rotar, renovar o reemplazar un secreto/API key/llave de cifrado que ya está vivo en el gestor de secretos de {{CLOUD_STACK}}.
-- Un secreto quedó visible en la salida de una sesión de agente, un log o un commit.
-- Se necesita promover una llave de cifrado de datos sensibles (ej. `ENCRYPTION_KEY`) y re-cifrar el backlog viejo.
-- Se va a migrar un cron/scheduler de un secreto compartido en texto plano a un mecanismo de autenticación más fuerte.
+## Secreto simple (~30 min, sin código)
 
-## Gotcha de permisos
+El ORDEN importa: hay una ventana de error de autenticación.
 
-El clasificador NO deja a Claude correr el comando que sube una nueva versión de un secreto vivo al gestor de secretos (ni con OK verbal), ni el primer push/redeploy post-OK vago. Pedile a {{OWNER}} el comando con `!` directamente para esos pasos.
+1. **Versión nueva**, que corre {{OWNER}} **en su propia terminal**, sin que el valor pase por la sesión ni por el historial:
+   `read -rs V && [ -n "$V" ] && printf %s "$V" | gcloud secrets versions add <NOMBRE> --data-file=-; unset V`
+   No con `!`: ahí `read` no recibe el teclado, y sin la guarda `[ -n … ]` subiría un secreto vacío. Nunca `echo -n "<valor>"`.
+2. **Actualizá el consumidor** si el valor viaja también fuera del gestor (p. ej. un cron externo que manda un header), ANTES del redeploy o en la misma ventana.
+3. **Forzá la recarga**: `gcloud run services update <servicio> --region=<region> --update-env-vars=RESTART_TRIGGER=$(date +%s)` o equivalente, o re-run del deploy.
+4. **Verificá SIN imprimir el valor**: `gcloud secrets versions list <NOMBRE> --limit=3`, health 200 y el flujo que lo usa. Para comparar, una huella corta que corre {{OWNER}}: `… access latest --secret=<NOMBRE> | sha256sum | cut -c1-8`.
 
-## Receta genérica (secreto simple, p.ej. un secreto compartido de un cron) — ~30 min, cero código
+## Llave de cifrado de datos sensibles
 
-El ORDEN importa (hay ventana de error de autenticación si te equivocás):
-
-1. **Nueva versión en el gestor de secretos de {{CLOUD_STACK}}**:
-   lo corre {{OWNER}} **en su propia terminal**, sin que el valor pase por la sesión del agente ni por el historial. Equivalente a `read -rs V && [ -n "$V" ] && printf %s "$V" | gcloud secrets versions add <NOMBRE> --data-file=-; unset V` (pega el valor cuando `read` lo pide; no se ve en pantalla). No con `!`: ahí `read` no recibe el teclado, y sin la guarda `[ -n … ]` subiría un secreto vacío. Nunca `echo -n "<valor>"`: queda en el historial.
-2. **Actualizar el consumidor** si el valor viaja también fuera del gestor de secretos. Ej. un cron/scheduler externo que manda un header con el secreto en texto plano en la config del job (limitación estructural común en schedulers gestionados) → actualizar esa config con el comando equivalente. Hacerlo ANTES del redeploy o coordinar en la misma ventana.
-3. **Forzar reload del servicio** (los secretos sólo se leen al arrancar):
-   comando equivalente a `gcloud run services update <servicio> --region=<region> --update-env-vars=RESTART_TRIGGER=$(date +%s)`
-   (o re-run del workflow de deploy del backend).
-4. **Verificar SIN imprimir el valor**: listar las versiones (`gcloud secrets versions list <NOMBRE> --limit=3` o equivalente: la nueva figura habilitada) + health check 200 + el flujo que usa el secreto responde OK. Si hay que comparar contra el consumidor, una huella corta (`… access latest --secret=<NOMBRE> | sha256sum | cut -c1-8`) que corre {{OWNER}} con `!`.
-
-## Receta llave de cifrado de datos sensibles — rotación versionada
-
-> ⛔ **Un slot que ya escribió está CONGELADO.** Si en producción hay datos cifrados con `v2`, el material de `v2` no se cambia nunca más: poner una llave nueva en el mismo secreto o en la misma variable deja ilegible todo lo escrito con la anterior. **Cada rotación estrena una versión y un secreto nuevos** (`v3`, `v4`…). Antes de empezar, comprobá en el manifiesto de deploy qué versiones están vivas y cuál escribe: una receta que dice «la nueva es v3» caduca el día que se ejecuta.
+> ⛔ **Un slot que ya escribió está CONGELADO.** Si hay datos cifrados con `v2`, su material no se cambia nunca más: lo escrito quedaría ilegible. **Cada rotación estrena versión y secreto nuevos** (`v3`, `v4`…). Comprobá en el manifiesto cuáles están vivas y cuál escribe.
 >
-> ⛔ **Toda llave de datos sensibles va fijada a una versión explícita del gestor**, nunca a `latest`, y con la **misma** versión en el servicio y en el job de migraciones: un job con otra llave deja datos huérfanos que el health check no ve.
+> ⛔ **La llave va fijada a una versión explícita**, nunca a `latest`, y con la **misma** en el servicio y en el job de migraciones: un job con otra deja datos huérfanos que el health check no ve.
 
-Si el sistema soporta rotación versionada (blobs con prefijo de versión, ej. `v2:`, registry de llaves legacy vs nueva en el servicio de cifrado, script de re-cifrado idempotente con dry-run por default), la secuencia es:
+Requiere rotación versionada: blobs con prefijo (`v2:`), registro de llaves y un script de re-cifrado idempotente con dry-run por defecto.
 
-0. **Desplegá primero el código que conoce la versión nueva**, sin la llave todavía, y esperá a que todo el tráfico esté en esa revisión: mientras la llave no exista, se sigue escribiendo con la anterior.
-1. **{{OWNER}} promueve la llave nueva en un secreto DEDICADO y NUEVO** (comando con `!`, el clasificador bloquea esto):
-   comando equivalente a `openssl rand -base64 48 | tr -d '\n' | gcloud secrets versions add <NOMBRE_LLAVE_NUEVA> --data-file=-`
-   (**sin tocar los secretos de las versiones anteriores**: son los que descifran lo ya escrito).
-2. **Mapeala al servicio Y al job de migraciones en el mismo paso**, fijada a su versión y con la variante aditiva del comando; añadila también al manifiesto de deploy, o el próximo deploy la borra.
-3. **Verificar**: health 200 + login + una pantalla/endpoint que lea datos cifrados (= cada versión descifra con su llave), sin avisos de desajuste entre versión y llave en los registros, y confirmando que ningún job corrió en la ventana con otra llave.
-4. **Re-cifrar el backlog** (blobs viejos siguen cifrados con la llave vieja): vía conexión directa a la base de datos con las env vars de prod (**todas** las llaves vivas, entorno=producción, cadena de conexión apuntando al proxy/túnel seguro):
-   revisar que el script apunte a la versión nueva como destino, correrlo en modo dry-run → revisar números → en modo aplicar.
-5. **Cuando el backlog viejo llegue a 0**: retirar la variable de llave legacy (decisión aparte, no urgente) y cerrar la deuda técnica correspondiente en tu documento de deuda técnica (cualquier warning de "llave de cifrado igual a otra llave de propósito distinto" en la config debería desaparecer solo).
+0. **Desplegá primero el código que conoce la versión nueva**, sin la llave, y esperá a que todo el tráfico esté ahí.
+1. **{{OWNER}} crea la llave en un secreto DEDICADO y NUEVO**: `openssl rand -base64 48 | tr -d '\n' | gcloud secrets versions add <NOMBRE_LLAVE_NUEVA> --data-file=-`. **No se tocan los anteriores**: descifran lo ya escrito.
+2. **Mapeala al servicio Y al job de migraciones en el mismo paso**, fijada a su versión, en modo aditivo, y añadila al manifiesto o el próximo deploy la borra.
+3. **Verificá**: health 200, login y una pantalla que lea datos cifrados; sin avisos de desajuste en los registros y sin jobs corridos en la ventana con otra llave.
+4. **Re-cifrá lo viejo** por conexión directa, con **todas** las llaves vivas: el script apunta a la versión nueva, dry-run → revisar números → aplicar.
+5. **Con lo viejo en 0**, retirá la variable de la llave anterior (decisión aparte) y cerrá la ficha de deuda.
 
 ## Reglas duras
 
-- Rotar SIEMPRE termina en redeploy/restart; sin eso, prod sigue con el valor viejo aunque el gestor de secretos esté actualizado. Avisar a {{OWNER}} del restart.
-- El comando de actualizar variables de entorno de tu plataforma cloud puede REEMPLAZAR toda la lista en vez de mezclar; usar siempre la variante aditiva/update, nunca la que reemplaza todo.
-- Un secreto que quedó visible en la salida de una sesión de agente conviene rotarlo. Por eso ningún paso de esta receta imprime el valor.
-- Para endpoints/flujos clínicos (ej. un cron que dispara notificaciones): si migrás de un secreto compartido a un mecanismo de autenticación más fuerte (ej. tokens firmados por la plataforma en vez de un header estático), es cambio de flujo de seguridad → verificación adversarial + tests + trazabilidad + ventana de doble-validación. Cambio destructivo → OK explícito de {{OWNER}}.
+- **Termina siempre en redeploy o reinicio**; avisale a {{OWNER}}.
+- **Variables de entorno en modo aditivo**, nunca el que reemplaza toda la lista.
+- **Un secreto que apareció en la salida de una sesión, un log o un commit se rota.** Ningún paso imprime el valor.
+- **Pasar de un secreto compartido a una autenticación más fuerte** (p. ej. tokens firmados por la plataforma) es un cambio de flujo de seguridad: verificación adversarial, tests, trazabilidad, ventana de doble validación y OK explícito de {{OWNER}}.

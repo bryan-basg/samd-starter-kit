@@ -101,10 +101,10 @@ fichas, pero no puede escribir archivos (sus herramientas no lo permiten); las e
 | `docs-dhf` | Regulatorio (escribe) | Materializar updates en Master Map, matrices de riesgo y trazabilidad, RFCs. Corre el link-checker. |
 | `investigador-evidencia` | Regulatorio (evidencia externa) | Evidencia científica u oficial y reciente para una cifra o decisión (skill `/investigar`), citas APA 7. Solo lee y busca. |
 
-> La tabla refleja fielmente la del estilo `.claude/output-styles/orquestador.md` §2. Si agregás, quitás o
-> re-asignás un agente, actualizá **ambas** en la misma pasada (anti-drift de la fuente
-> de verdad). El criterio para crear un agente nuevo —los **3 síes rotundos**— y las
-> reglas A-F de diseño de equipo viven en ese mismo estilo, §2.
+> La frontera de cada agente la fija la `description` de su archivo en `.claude/agents/`; esta tabla la
+> resume. Si agregás, quitás o re-asignás un agente, actualizá **ambas** en la misma pasada (anti-drift
+> de la fuente de verdad). El criterio para crear un agente nuevo —los **3 síes rotundos**— y las
+> reglas A-F de diseño de equipo viven en el estilo `.claude/output-styles/orquestador.md`, §2.
 
 ---
 

@@ -43,3 +43,39 @@ def test_docs_md_carga_al_tocar_la_documentacion():
     cabecera = texto.split("---")[1]
     assert "paths:" in cabecera
     assert '"docs/**/*.md"' in cabecera
+
+
+# Los agentes no copian la regla de su capa: su texto les manda leerla antes de trabajar.
+# Si se borra esa orden, el agente trabaja sin la regla y nada más lo delata.
+REGLA_DE_CADA_AGENTE = {
+    "backend": "backend.md",
+    "clinical-algorithms": "backend.md",
+    "cloud-ops": "github-actions.md",
+    "db-architect": "backend.md",
+    "docs-dhf": "docs.md",
+    "e2e-integration": "testing.md",
+    "frontend": "frontend-ux.md",
+    "i18n-translations": None,
+    "investigador-evidencia": None,
+    "mobile-native": "frontend-ux.md",
+    "qa-mutation": "testing.md",
+    "samd-audit-trace": "docs.md",
+    "security-samd": "backend.md",
+}
+
+
+def test_cada_agente_declara_si_tiene_regla_de_capa():
+    en_disco = {p.stem for p in (ROOT / ".claude" / "agents").glob("*.md")}
+    assert en_disco == set(REGLA_DE_CADA_AGENTE), "agente nuevo o retirado: actualizá este mapa"
+
+
+@pytest.mark.parametrize(
+    ("agente", "regla"), [(a, r) for a, r in REGLA_DE_CADA_AGENTE.items() if r]
+)
+def test_el_agente_manda_leer_la_regla_de_su_capa(agente, regla):
+    texto = (ROOT / ".claude" / "agents" / f"{agente}.md").read_text(encoding="utf-8")
+    ordenes = [ln for ln in texto.splitlines() if ln.startswith("**Antes de ") and "leé" in ln]
+    assert any(f".claude/rules/{regla}" in ln for ln in ordenes), (
+        f"{agente} no manda leer .claude/rules/{regla} antes de trabajar"
+    )
+    assert (ROOT / ".claude" / "rules" / regla).is_file()

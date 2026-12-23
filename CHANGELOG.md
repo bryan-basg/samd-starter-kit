@@ -6,6 +6,20 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-23
+
+### Changed
+- **Reglas y agentes reducidos a la norma vigente**: lo que cada agente relee en cada turno (`CLAUDE.md` y reglas transversales) baja un 39 %, los 13 agentes un 45 %, el estilo de la sesión principal un 57 % y las reglas de capa un 39 %. Se quitó historia, repetición y énfasis; las normas siguen.
+- **Los agentes ya no copian la regla de su capa: la leen antes de trabajar.** Si adaptaste una regla dentro de un agente, movela a su archivo de `.claude/rules/`.
+- La frontera entre agentes vive solo en la `description` de cada uno; el estilo «Orquestador SaMD» ya no repite la tabla.
+- Pasan a las reglas de capa, y las obedece todo el que toque esa capa: la colisión de ids entre tipos de sujeto, el consentimiento vigente (backend) y el dato por defecto que no se presenta como medido (UX clínica).
+
+### Fixed
+- El agente `security-samd` daba el fuzz (`run_schemathesis.sh`) como libre de OK; es un proceso pesado y lo pide.
+
+### Added
+- `tests/test_mapa_de_reglas.py` comprueba que cada agente mande leer la regla de su capa.
+
 ## [1.2.0] - 2026-12-23
 
 ### Added
@@ -242,7 +256,8 @@ Primera versión publicada desde la 1.0.0 (2026-06-28): reúne todo lo que se ac
 - **Archivos de comunidad**: Contributing, Security policy, Code of Conduct, plantillas de issues/PR.
 - README bilingüe (EN/ES) con badges, scaffolding (`frontend/`/`app/`/`tests/`) y scripts (`init_kit`, `check_doc_links`, `run_local_ci`, `sast`, `export_openapi`).
 
-[Unreleased]: https://github.com/bryan-basg/samd-starter-kit/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/bryan-basg/samd-starter-kit/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/bryan-basg/samd-starter-kit/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/bryan-basg/samd-starter-kit/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/bryan-basg/samd-starter-kit/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/bryan-basg/samd-starter-kit/releases/tag/v1.0.0

@@ -11,30 +11,41 @@ paths:
   - "pytest.ini"
 ---
 
-# TESTING (consecuencia directa SaMD §5.7 — verificación)
+# TESTING (verificación SaMD §5.7)
 
-> Regla **por-capa** del cerebro SaMD; las reglas **transversales** viven en `CLAUDE.md`. Esta regla carga sola cuando el agente lee/edita tests o configs de test. Es una **CONSECUENCIA PRÁCTICA de la Regla 0** (cumplimiento SaMD): no es opcional. Capa/agente dueño: `qa-mutation` (mutación) · `e2e-integration` (E2E) · `frontend`/`backend` (unidad). El régimen de olas multi-agente vive en `.claude/rules/orquestacion.md`.
+> Regla de la capa de tests y sus configs; consecuencia de la Regla 0 (Clase {{SAMD_CLASS}}). Agentes dueños: `qa-mutation` (mutación), `e2e-integration` (E2E), `frontend` / `backend` (unidad). Procesos pesados y mutación en paralelo: `.claude/rules/orquestacion.md`.
 
-SaMD Clase {{SAMD_CLASS}} exige verificación demostrable. Esto NO es negociable.
+## Calidad de los tests
 
-## Reglas duras
+* **Tests con aserciones sobre valores, llamadas y efectos**; «renderiza sin crashear» no verifica nada.
+* **Un test rojo NO deshace un cambio aprobado por {{OWNER}}.** Antes de tocar nada, decidí qué defiende: **(a)** la conducta vieja que se cambió a propósito: se actualiza el test, citando el OK; **(b)** un defecto real del cambio: se arregla el cambio, sin deshacerlo; **(c)** no está claro: pará y preguntá (un agente lo anota en su informe y no toca nada). Volver a la conducta vieja es decisión de {{OWNER}}. Esto no permite aflojar un killer para que pase un refactor (`orquestacion.md`, regla dura 5).
+* **Mocks asíncronos firmes** y aislamiento de estado global en cada test (fixture de reseteo).
+* **Si el código usa `hasattr` o duck-typing**, mockeá con una lista explícita de atributos: un mock plano dice que sí a todo y deja mutantes vivos.
+* **WebSocket/SSE con un doble propio** sobre el orquestador: un cliente de test síncrono dispara el ciclo de vida de la app y envenena los tests asíncronos siguientes.
+* **Imports muertos con el linter**, no a ojo: algunos se usan por efectos secundarios.
+* **Un test que falla solo en la suite completa es fuga de estado**, no mala suerte: skill `/diagnostico-state-leak` antes de tocar un fixture global.
 
-* **Tests rigurosos, no de humo:** "renderiza sin crashear" NO es un test SaMD. Exigir aserciones específicas sobre valores, llamadas y side effects.
-* **Mutation score**: **≥90% SOLO en los módulos clínicos/críticos** (escalas y scoring, red de crisis, cifrado, sync offline — identificá los tuyos y listalos explícitamente acá), **≥75% como piso en el resto** (UI general, configuración, features sin riesgo clínico directo). Backend ≥80% en los módulos clínicos críticos. **No pongas el mismo umbral alto a TODO el frontend por igual**: sostener ≥90% en pantallas sin riesgo clínico cuesta más de lo que protege. Reservá el 90% para donde un mutante vivo puede llegar a lastimar a un usuario. Si un módulo crítico baja del umbral, intervenir.
-* **Atacar el umbral POR ARCHIVO dentro de un módulo crítico, no en superficie**: un módulo que promedia 90% puede esconder un archivo clínico en 60%. Si un mutante es irreducible, un refactor de producción mínimo y justificado es preferible a cerrar el archivo por debajo del umbral.
-* **Mutation testing es caro — configuralo o te come el día**: ignorá la mutación de constantes estáticas (suele ser la mayoría del tiempo desperdiciado) y subí el timeout del *dry run* para suites grandes. Una corrida completa de frontend puede tomar horas.
-* **Un test rojo NO deshace un cambio aprobado por {{OWNER}}.** Antes de tocar nada, decidí qué defiende ese test: **(a)** el comportamiento VIEJO que se cambió a propósito ⇒ se actualiza el test, citando el OK; **(b)** un defecto real del cambio ⇒ se arregla el cambio, sin deshacerlo; **(c)** no está claro ⇒ PARÁ y preguntá (un agente lo anota en su informe y no toca nada). Volver a lo viejo para recuperar el verde es decisión de {{OWNER}}, nunca un arreglo. Es distinto de aflojar un killer (prohibido igual, regla dura 5 de `orquestacion.md`): acá cambió la conducta pedida, no se busca que pase un refactor.
-* **Mocks asíncronos firmes** + aislamiento de estado global en cada test (fixture de reseteo).
-* **Si el código bajo test usa `hasattr`/duck-typing**, mockear con **whitelist explícita** de atributos. Un mock plano responde afirmativamente a cualquier consulta de atributo y deja mutantes vivos.
-* **Tests de conexiones persistentes (WebSocket/SSE)**: usá un doble de la conexión sobre tu orquestador. Un cliente de test **síncrono** dispara el ciclo de vida de la app y envenena los tests asíncronos siguientes.
-* **No correr el type-checker/tests unitarios mientras corre mutation testing** — son CPU-intensivos y los procesos se contaminan.
-* **No improvisar detección de imports muertos a ojo** — usar el linter (riesgo de borrar imports usados vía side effects).
-* **Un test que falla solo en la suite completa es state-leak, no flaky "de la vida"**: ver la skill `/diagnostico-state-leak` antes de tocar un fixture global.
-* **Un límite de tiempo en un test se mide en CPU, no en reloj de pared.** El reloj de pared (`perf_counter`) cuenta también la espera por la CPU que se llevan los otros jobs o workers de la misma máquina: un test «responde rápido» pasa en tu equipo y rojea en el CI sin que el código haya empeorado. Medí con `time.process_time()` y quedate con el **mínimo de hasta N corridas** (cortando en cuanto una baja del límite): una regresión real gasta CPU en TODAS las corridas, el ruido del planificador solo en algunas. Verificación obligatoria por **sabotaje** (meté ~1 s de CPU en la función y confirmá que rojea): un test al que le aflojaste el reloj tiene que seguir cazando la regresión real. **Un techo fijo en segundos envejece solo** (el código crece, el CI corre con `--cov` y se vuelve ~2-3× más lento): cuando lo que te importa es que no haya backtracking catastrófico, medí la **forma del crecimiento** —cuadruplicar la entrada no puede multiplicar el tiempo por más de ~8— y no un número absoluto. El sabotaje correcto es un patrón con backtracking exponencial: el test tiene que dejar de terminar (en CI lo corta `timeout-minutes`).
-* **Una aserción sobre logs depende del nivel de log que heredó el proceso.** Un test que compara la lista exacta de trazas puede ver (o no) las de INFO del constructor según el nivel que dejó el test anterior o el reparto de tests del CI: verde en local, rojo en el CI. Fijá el nivel (`caplog.set_level`) **antes** de construir el objeto y llamá `caplog.clear()` justo antes de la acción que medís; verificalo corriendo el archivo con `--log-level` en INFO, WARNING y DEBUG.
-* **Buscar un valor con una cifra o palabra pelada da falsos rojos (aserción negativa) y falsos verdes (positiva).** «El valor `300` no aparece en la fila cifrada» choca con cualquier otro campo que lo contenga (un timestamp en milisegundos, un id). Buscá el valor **con su contexto** (`"dosis":300`), no la subcadena corta.
-* **`(?!x)` NO es «nunca casa»: un sabotaje de regex que sale VERDE puede ser un sabotaje mal hecho, no un test que falta.** `(?!x)` solo falla si lo siguiente es una «x»; en cualquier otro punto casa (ancho cero). Para apagar un patrón de verdad, sustituilo por `(?!)` (siempre falla) o `(?!x)x`. Ante un sabotaje verde, **reproducilo a mano** (`re.search` sobre una frase que el patrón sí debería cazar) antes de creer que falta un killer.
+## Tests que mienten
+
+* **Los límites de tiempo se miden en CPU** (`time.process_time()`, mínimo de hasta N corridas), no en reloj de pared, que cuenta la espera por la CPU ajena. Si lo que importa es que no haya backtracking catastrófico, medí la **forma del crecimiento**: cuadruplicar la entrada no puede multiplicar el tiempo por más de ~8. Verificalo con sabotaje: ~1 s de CPU en la función, o un patrón exponencial, y tiene que rojear.
+* **Una aserción sobre logs depende del nivel heredado**: fijalo (`caplog.set_level`) ANTES de construir el objeto y llamá `caplog.clear()` justo antes de la acción. Verificalo con `--log-level` en INFO, WARNING y DEBUG.
+* **Buscá un valor con su contexto** (`"dosis":300`), no la cifra pelada: `300` aparece también en un timestamp o un id.
+* **Un sabotaje de regex verde puede ser un sabotaje mal hecho**: `(?!x)` casa casi siempre. Para apagar un patrón usá `(?!)`, y reproducí el sabotaje a mano antes de creer que falta un killer.
+
+## Mutation score
+
+| Alcance | Piso |
+| --- | --- |
+| Frontend, módulos clínicos/críticos (por archivo) | ≥ 90 % |
+| Backend, módulos clínicos críticos | ≥ 80 % |
+| Resto (UI general, configuración, sin riesgo clínico directo) | ≥ 75 % |
+
+* **Los módulos críticos se listan explícitamente** (escalas y scoring, red de crisis, cifrado, sync offline): identificá los tuyos y anotalos acá. No pongas el 90 % a todo: cuesta más de lo que protege.
+* **En lo crítico el piso se cumple archivo por archivo**: un módulo que promedia 90 % puede esconder un archivo clínico en 60 %. Un mutante irreducible pide un refactor de producción mínimo y justificado, no cerrar por debajo.
+* **Modelos declarativos y plomería invisible** (logging, middleware, glue de proveedor) fuera de lo crítico tienen un techo más bajo: se documenta en `TECHNICAL_DEBT_SUMMARY.md` en vez de escribir killers que no verifican nada.
+* **Configuración**: ignorá las constantes estáticas y subí el timeout del *dry run* en suites grandes. Excepción: para matar constantes de nivel de módulo, una config acotada que sí las mida.
+* **Mientras corre la mutación, no corras tests ni type-checker**: se contaminan.
 
 ## Estrategia
 
-Consultá `docs/03_software_development_plan/COMPLETE_TESTING_STRATEGY.md` y `docs/03_software_development_plan/TESTING_TOOLS.md` antes de tocar la suite.
+Antes de cambiar la suite, consultá `docs/03_software_development_plan/COMPLETE_TESTING_STRATEGY.md` y `docs/03_software_development_plan/TESTING_TOOLS.md`.

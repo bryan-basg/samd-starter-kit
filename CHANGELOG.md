@@ -6,6 +6,16 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-23
+
+### Changed
+- **Skills y comandos a la mitad de tamaño** (247 → 128 KB): menos texto que leer cada vez que se usan. Los nombres no cambian y las normas siguen.
+- **El procedimiento vive solo en la skill.** Cada archivo de `.claude/commands/` es ahora un puntero corto; si adaptaste un comando, pasá tu cambio a su `SKILL.md`.
+- **Dependencias al día**: FastAPI ≥ 0.165.0, pydantic-settings ≥ 2.16.3, pytest ≥ 9.2.0, pytest-asyncio ≥ 1.5.0, coverage ≥ 7.17.4, Vite 8.4, Vitest 5.1.2, ESLint 10.16, tipos de React 19.3.3, imagen base de Python 3.12 y acciones `setup-node` 7.2.0 y `action-gh-release` 3.0.5.
+
+### Fixed
+- `/mesa-ingenieros` citaba el tope de agentes en el archivo equivocado.
+
 ## [2.0.0] - 2026-12-23
 
 ### Removed
@@ -273,7 +283,8 @@ Primera versión publicada desde la 1.0.0 (2026-06-28): reúne todo lo que se ac
 - **Archivos de comunidad**: Contributing, Security policy, Code of Conduct, plantillas de issues/PR.
 - README bilingüe (EN/ES) con badges, scaffolding (`frontend/`/`app/`/`tests/`) y scripts (`init_kit`, `check_doc_links`, `run_local_ci`, `sast`, `export_openapi`).
 
-[Unreleased]: https://github.com/bryan-basg/samd-starter-kit/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/bryan-basg/samd-starter-kit/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/bryan-basg/samd-starter-kit/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/bryan-basg/samd-starter-kit/compare/v1.3.0...v2.0.0
 [1.3.0]: https://github.com/bryan-basg/samd-starter-kit/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/bryan-basg/samd-starter-kit/compare/v1.1.0...v1.2.0

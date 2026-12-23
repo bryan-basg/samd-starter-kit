@@ -24,10 +24,10 @@ Vas a hacer de **diseñador gráfico con las reglas del proyecto en la cabeza**.
 
 ## Paso 1 — la foto real
 
-* El diagnóstico se hace sobre la pantalla REAL, nunca sobre un boceto ni de memoria. Si ya hay fotos, verificá que sean **posteriores al último cambio** de esa pantalla.
+* Sobre la pantalla REAL, nunca un boceto ni de memoria. Si ya hay fotos, verificá que sean **posteriores al último cambio** de esa pantalla.
 * Detrás del login: receta [captura.md](captura.md). Una página pública se abre directo.
 * Viewport **móvil (~430 px) primero** si ahí vive tu usuario. Después escritorio si aplica.
-* **Modos**: cada tema que el producto tenga (claro, oscuro, perfiles de baja estimulación, paletas). **Estados**: pulsado, elegido, foco, deshabilitado, cargando, vacío, sin red. La pantalla quieta es solo una de las que la persona ve.
+* **Modos**: cada tema que el producto tenga (claro, oscuro, perfiles de baja estimulación, paletas). **Estados**: pulsado, elegido, foco, deshabilitado, cargando, vacío, sin red.
 * **Solo datos de ejemplo o usuarios sembrados.** Nunca una captura con datos reales: esas fotos pueden salir del proyecto (ver «Ojo humano») y serían PHI.
 
 ## Paso 2 — las 8 lentes
@@ -43,7 +43,7 @@ Vas a hacer de **diseñador gráfico con las reglas del proyecto en la cabeza**.
 | **Carga sensorial** | ¿Una persona en un momento vulnerable se abruma acá? | Movimiento, muchos estímulos a la vez, avisos apilados |
 | **Palabras** | ¿Cada palabra es de este producto y respeta a quien la lee? | Muletilla, frase de catálogo, palabra con carga de estigma |
 
-La de carga sensorial **no es de diseño gráfico clásico**: es la que separa un SaMD de cualquier otra app. **Choques**: «más lindo» o «más propio» contra «menos carga» ⇒ gana menos carga, siempre. En las pantallas de **crisis la lente de identidad no se aplica**: ahí lo conocido y predecible es lo correcto.
+**«Más lindo» o «más propio» contra «menos carga» ⇒ gana menos carga, siempre.** En las pantallas de **crisis la lente de identidad no se aplica**: ahí lo conocido y predecible es lo correcto.
 
 **Identidad: se mide, no se opina.**
 
@@ -66,10 +66,9 @@ Reglas de `.claude/rules/frontend-ux.md` (cargá la regla si no está en context
 
 * **Diseño plano** y **`prefers-reduced-motion` siempre respetado**: `disenoPlano.test.ts`.
 * **Contraste WCAG AA** en cada par texto/fondo nuevo, y ≥ 3:1 en bordes de campo y anillo de foco (1.4.3, 1.4.11): `contraste.test.ts`. Un color nuevo sin su par rojea.
-* **Componentes canónicos**: un solo `Modal` y un solo diálogo de confirmación; no se inventan overlays.
+* **Componentes canónicos**: no se inventan overlays.
 * **Sin fuentes ni recursos de terceros** salvo decisión registrada: privacidad y offline.
 * **Glosario pre-certificación** en cualquier texto propuesto (`CLAUDE.md` §COMUNICACIÓN).
-
 * **Toda pieza de identidad se apaga**: sin su versión en cada tema y en baja estimulación, no está terminada.
 
 Una propuesta que rompe la cancha **no entra al menú**, ni como opción «arriesgada».
@@ -99,15 +98,12 @@ En modo identidad, cada propuesta pasa además tres filtros: sale de §0.1 o §0
 ## Paso 6 — aplicar lo elegido
 
 * El brief lleva la dirección elegida **y** §0 de `reference.md`: un agente sin eso vuelve a la plantilla. **Primero una pantalla completa**; se extiende a las demás solo con el OK de {{OWNER}} sobre esa.
-
-* Lo aplica el agente `frontend` (o el chat principal si es de 1-2 líneas), con las reglas de capa precargadas.
+* Lo aplica el agente `frontend` (o el chat principal si es de 1-2 líneas).
 * **Foto antes y después**, misma vista y modos, y se la mostrás a {{OWNER}}.
 * Verificación: los guardianes de `frontend/src/__tests__/` + los tests del componente tocado + `npm run typecheck` + `npm run lint`. La suite completa la decide el orquestador (regla dura 2).
 * Si cambió un token o un color de marca: trazabilidad de producto y `/cierre-bloque`.
 
 ## Ojo humano — revisores externos (p. ej. un diseñador de confianza)
-
-La skill no reemplaza a una persona con oficio. Si {{OWNER}} la quiere sumar:
 
 * Se le mandan **capturas con datos de ejemplo**, una pantalla a la vez, con **una pregunta concreta** («¿qué ves primero?» o, con el logo tapado, «¿de qué es esta app?»), no «¿qué te parece?».
 * Sus propuestas pasan por el **Paso 3** antes de aplicarse: el ojo humano opina de estética, la cancha la ponen las reglas.

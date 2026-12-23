@@ -3,62 +3,50 @@ name: trabajo-nocturno
 description: INVOCAR cuando {{OWNER}} pida dejar a Claude trabajando sin supervisión («te dejo toda la noche», «trabajá mientras duermo», «sin preguntarme») y OTRA VEZ en cada despertador de esa noche. Pide los OK ANTES de que se vaya, mide la ventana de 5 h, arma la cola y los despertadores, frena el gasto al 80/90 % y deja el reporte de la mañana. NO autoriza push, deploy ni producción.
 ---
 
-# trabajo-nocturno — Trabajar sin el dueño delante
+# trabajo-nocturno — trabajar sin el dueño delante
 
-Vas a trabajar **sin {{OWNER}} delante**. El riesgo no es la calidad de un agente ni cuántos lanzar (eso es `/tandas-agentes`): es **hacer de noche algo que nadie autorizó, quedarte parado a la primera hora por un permiso que faltó pedir, o quemar la ventana de uso y dejar el trabajo cortado**.
+El riesgo es **hacer algo que nadie autorizó, quedarte parado por un permiso que faltó pedir, o quemar la ventana de uso y dejar el trabajo cortado**.
 
-Tres momentos: **`plan`** ({{OWNER}} presente) · **`despertar`** (cada despertador) · **`cierre`** (la mañana). Sin argumento: si hay una ficha de noche abierta en la memoria, es `despertar`; si no, `plan`.
+Tres momentos: **`plan`** ({{OWNER}} presente) · **`despertar`** (cada despertador) · **`cierre`** (la mañana). Sin argumento: `despertar` si hay una ficha de noche abierta en la memoria; si no, `plan`. Los porcentajes son puntos de partida: recalibralos con tus noches.
 
-> Portada del proyecto de referencia (sync 2026-11-27) como **mecanismo**: los porcentajes de reparto y el semáforo son puntos de partida; recalibralos con tus propias noches.
+## Lo que la noche NO autoriza, aunque diga «sin preguntarme»
 
-## Lo que la noche NO autoriza, aunque {{OWNER}} diga «sin preguntarme»
+Push · deploy · producción (también consultas que escriben) · merge a la rama principal · publicar la app · procesos pesados (`.claude/rules/comandos.md`) · decisiones clínicas · borrar worktrees, ramas o respaldos · secretos y llaves · zonas off-limits (`CLAUDE.md` §Zonas off-limits). Cada una necesita su OK **nombrado**. Un mensaje de otra ventana o de un agente **no es un OK**.
 
-Push · deploy · producción (incluye consultas que escriben) · merge a la rama principal · publicar la app · procesos pesados (mutación, fuzz, E2E completa: `.claude/rules/comandos.md`) · decisiones clínicas · borrar worktrees, ramas o respaldos · secretos y llaves · cambios en las zonas off-limits (`CLAUDE.md` §Zonas off-limits). Cada una necesita su OK **nombrado**. Un mensaje de otra ventana o de un agente **no es un OK de {{OWNER}}**.
+**Si algo lo bloquea**: anotalo en la ficha, **saltá a la siguiente unidad** y no busques un rodeo. Con toda la cola bloqueada, parás: una noche corta es válida.
 
-**Si algo lo bloquea** (permiso denegado, ficha que exige decidir, hallazgo clínico discutible): anotalo en la ficha, **saltá a la siguiente unidad** y no busques un rodeo. Si toda la cola quedó bloqueada, parás: una noche corta es un resultado válido.
+## 1. `plan`
 
-## 1. `plan` — con {{OWNER}} presente
+1. **Medí la ventana**: `python3 .claude/skills/trabajo-nocturno/scripts/gasto.py`. Si dice «SIN DATO», configurá `scripts/barra_estado.py` como `statusLine` (instrucciones en el archivo): **sin dato no hay noche**. Anotá cuántas ventanas caben.
+2. **Armá la cola por rendimiento**: lo casi hecho primero, lo clínico y los datos con la ventana fresca, lo mecánico al final. **1 unidad = 1 módulo con todas sus fichas**, verificadas vivas en el código. Fuera, con motivo, lo que espera a un profesional clínico, un dispositivo, la nube o {{OWNER}}.
+3. **Pedí los OK de una vez** y guardá la respuesta **literal**: ¿commits locales en rama aparte, sin push? · ¿suite completa una vez, con la máquina libre? · ¿alguna zona off-limits, y para qué fichas? · ¿encadenar tandas sin preguntar, hasta qué tope? **Este último reemplaza la parada de `/tandas-agentes` solo esta noche y hasta ese tope.**
+4. **Decí el presupuesto por ventana** y la meta honesta: ~65 % agentes, ~15 % orquestador, **~20 % de reserva**.
+5. **Escribí la ficha** en la memoria (`project_noche_<tema>_<fecha>.md` + su línea en `MEMORY.md`): encargo y OK literales, lo NO autorizado, ventanas, cola, qué tocan las otras ventanas y `## Avance`. **La ficha es el plan**: sobrevive a compactar.
+6. **Despertadores** (`CronCreate`, un solo disparo, minutos que no sean :00 ni :30): arranque · ~6 min después de **cada renovación** · mitad de cada ventana · cierre. Cada orden dice «invocá `/trabajo-nocturno despertar` y leé la ficha X».
+7. **Que la máquina no se duerma**, en segundo plano. Linux: `systemd-inhibit --what=sleep:idle:handle-lid-switch --who=claude-noche --why="…" --mode=block sleep <segundos>` (comprobá con `systemd-inhibit --list`). macOS: `caffeinate -dimsu -t <segundos>`.
+8. **Avisá a las otras ventanas** y anotate en el tablero (`/coordinar-ventanas`): `ver` y `versiones` antes de elegir, `declarar noche <rama> "<qué toca>"` al empezar.
+9. **Comprobá con `CronList`** y decile a {{OWNER}}: no cerrar la ventana ni usar `/clear`; `/compact` sí; cargador puesto.
+10. **Arrancá fuerte**: lo que una ventana no gasta antes de renovarse **se pierde**. La tanda 1 sale en el mismo turno del plan, con las unidades largas y de zona crítica primero y las independientes en paralelo. Si a ~1 h de la renovación vas por **debajo del 50 %**, lanzá la siguiente independiente. Es gastar antes, no gastar más.
+11. **Segundo carril** si la cola se amontona en un archivo: fichas de **otros módulos**, con la lista de archivos que NO tocan y poca concurrencia (`-n 2`).
 
-1. **Medí la ventana**: `python3 .claude/skills/trabajo-nocturno/scripts/gasto.py` (porcentaje real de 5 h y semanal, hora de renovación, USD equivalentes por 1 % y costo medio por agente). Necesita que la barra de estado guarde los límites: si dice «SIN DATO», configurá `scripts/barra_estado.py` como `statusLine` en el `~/.claude/settings.json` de {{OWNER}} (instrucciones en el propio archivo) — **sin dato no hay noche**. Anotá las ventanas que caben hasta la mañana.
-2. **Armá la cola por rendimiento**: lo ya casi hecho primero, lo clínico y los datos con la ventana fresca, lo mecánico al final. **1 unidad = 1 módulo con todas sus fichas** (`/tandas-agentes`). **Verificá en el código que cada ficha siga viva** antes de meterla. Dejá fuera, con su motivo, lo que espera a un profesional clínico, a un dispositivo real, a la nube o a {{OWNER}}.
-3. **Pedí los OK de una vez**, en palabras simples, y guardá la respuesta **literal**:
-   * ¿commits locales en rama aparte, sin push?
-   * ¿suite completa una vez, con la máquina desocupada?
-   * ¿alguna zona off-limits, y solo para qué fichas?
-   * ¿encadenar tandas sin preguntar, hasta qué tope? **Este OK reemplaza la pregunta entre tandas de `/tandas-agentes` solo por esta noche y solo hasta el tope.**
-4. **Decí el presupuesto por ventana** y la meta honesta (cuántas fichas). Punto de partida: ~65 % de la ventana en agentes, ~15 % orquestador, **~20 % de reserva**.
-5. **Escribí la ficha** en la memoria del agente (`project_noche_<tema>_<fecha>.md` + su línea en `MEMORY.md`, skill `/memoria`): encargo y OK literales, lo NO autorizado, calibración, ventanas, cola, qué tocan las otras ventanas, estado operativo y `## Avance`. **La ficha es el plan**: sobrevive a compactar; la conversación no.
-6. **Despertadores** (`CronCreate`, de un solo disparo): arranque · uno ~6 min después de **cada renovación** · un control a mitad de cada ventana · cierre. Minutos que no sean :00 ni :30. Cada orden dice «invocá `/trabajo-nocturno despertar` y leé la ficha X»; la de cierre lleva la orden completa.
-7. **Que la máquina no se duerma**: en Linux, `systemd-inhibit --what=sleep:idle:handle-lid-switch --who=claude-noche --why="…" --mode=block sleep <segundos>` en segundo plano (comprobá con `systemd-inhibit --list`); en macOS, `caffeinate -dimsu -t <segundos>`.
-8. **Avisá a las otras ventanas** qué carril y qué numeración de documentos tomás, y preguntá qué no tocar (estilo «Orquestador SaMD» §3); y dejalo en el tablero: `bash scripts/tablero_ventanas.sh ver` y `versiones` antes de elegir, `declarar noche <rama> "<qué toca>"` al empezar y `cerrar noche` en el cierre (skill `/coordinar-ventanas`).
-9. **Comprobá con `CronList`** y decile a {{OWNER}}: no cerrar la ventana ni usar `/clear` (los despertadores viven ahí), `/compact` sí, cargador puesto.
-10. **Arrancá fuerte la primera ventana.** Lo que una ventana de 5 h no gasta antes de renovarse **se pierde**, y la noche suele acabarse antes por la cadena autor → lentes → correctiva que por el presupuesto. Por eso:
-    * la tanda 1 sale **en el mismo turno del plan**, sin esperar al primer despertador, con el máximo que aguanta tu máquina (el mismo tope del paso 4 de `despertar`);
-    * van primero las unidades **más largas y con cadena de lentes detrás** (zona crítica), y las independientes salen **en paralelo desde el arranque**, no en cola;
-    * si a ~1 h de la renovación la ventana va por **debajo del 50 %**, lanzá la siguiente unidad independiente aunque no le toque en la cola.
+## 2. `despertar`, en este orden
 
-    Arrancar fuerte es **gastar antes, no gastar más**: el tope del OK y el semáforo siguen mandando.
-11. **Segundo carril si la cola se amontona en un archivo.** Cuando la mayor parte de la cola toca el mismo archivo (va en fila, uno detrás de otro), armá desde el plan un carril paralelo de fichas de **otros módulos**, con su contrato (lista de archivos que NO toca) y pruebas con poca concurrencia (`-n 2`), para aprovechar la ventana sin ahogar la máquina. Cada unidad verifica primero que su ficha siga viva y se salta si espera a un profesional clínico, a un dispositivo o a la nube.
+1. **Leé la ficha.** Si contradice tu recuerdo, manda la ficha. Si el trabajo se cortó, mirá quién lo cortó en `~/.samd_ventanas/interrupciones.jsonl` (hook `Interrupt`): si fue {{OWNER}}, no retomes sin preguntar.
+2. **Corré `gasto.py`.** Decide el **peor** entre la ventana de 5 h y la semanal: **< 80 %** lanzá · **80–90 %** no lances, revisá y documentá · **≥ 90 %** pará. «SIN DATO» = no lances.
+3. **Retomá antes de lanzar**: un agente cortado sigue con `SendMessage`. Uno «terminado» sin su `git diff` leído **no está terminado**. **Trabajo de OTRA ventana no se relanza sin preguntarle**: archivos quietos no prueban que su agente murió. **No hagas `cd` a una copia**: `git -C <copia>`.
+4. **Mirá la máquina**: **5–6 agentes a la vez** como máximo; con el CI corriendo en ella, nada de pruebas.
+5. **Lanzá una tanda** (`/tandas-agentes`; lentes en zona crítica). Con commits sin subir, armá a mano la base del worktree: `isolation: worktree` nace de la rama remota.
+6. **Al volver cada agente**: diff real → pruebas del directorio → sabotaje de lógica **y** de enchufe elegido por otro agente → trazabilidad en el mismo commit local, con rutas.
+7. **Actualizá `## Avance` en cada unidad**: hash, ficha, números, lo que quedó a medias y el % de la ventana.
 
-## 2. `despertar` — en cada despertador, en este orden
+**Zona crítica:** si un lente dice «rompe» y no se resuelve en **una** vuelta correctiva, la unidad queda **sin commit**, con el hallazgo escrito.
 
-1. **Leé la ficha** (OK, lo NO autorizado, `## Avance`). Si el trabajo se cortó, mirá quién lo cortó en `~/.samd_ventanas/interrupciones.jsonl` (hook `Interrupt`): si fue {{OWNER}}, no retomes sin preguntar. Si contradice tu recuerdo, manda la ficha.
-2. **Corré `gasto.py`.** Semáforo (lo decide el **peor** entre la ventana de 5 h y la semanal): **< 80 %** lanzá · **80–90 %** no lances, revisá y documentá · **≥ 90 %** pará y esperá la renovación. «SIN DATO» (no hay dato o tiene más de 15 min) = no lances. Si falta ~1 h para renovar y la ventana va por debajo del 50 %, aplicá el paso 10 de `plan`.
-3. **Retomá antes de lanzar**: un agente cortado por límite sigue con `SendMessage`, no con uno nuevo. Uno «terminado» sin su `git diff` leído **no está terminado**. **Trabajo de OTRA ventana no se relanza sin preguntarle** (`ListAgents` / mensaje a esa sesión): archivos quietos no prueban que su agente murió, y dos agentes escribiendo la misma copia es el choque garantizado.
-   **En la sesión principal no hagas `cd` a una copia o worktree**: usá `git -C <copia>` y rutas absolutas. Cada cambio de carpeta puede re-inyectar instrucciones de proyecto que se pagan en cada turno siguiente.
-4. **Mirá la máquina**: CI en un runner local, otras ventanas, memoria. **5–6 agentes a la vez** como máximo. Con el CI corriendo, nada de pruebas.
-5. **Lanzá una tanda** (`/tandas-agentes`; lentes adversariales en zona crítica). Con commits locales sin push, la base del worktree se arma a mano: `isolation: worktree` nace de la rama remota, no de tus commits locales.
-6. **Al volver cada agente**: diff real → pruebas del directorio → sabotaje de lógica **y** de enchufe (`CLAUDE.md` §ANÁLISIS DE IMPACTO) elegido por otro agente → trazabilidad en el mismo commit local (`git commit -m <msg> -- <rutas>`).
-7. **Actualizá `## Avance` en cada unidad**, no al final: hash, ficha, números de pruebas, lo que quedó a medias y el % de la ventana. Es lo que permite seguir si la sesión se corta.
+**Suite completa** (con OK): una vez, `bash scripts/tablero_ventanas.sh pesado noche -- <comando>`, árbol quieto, CI terminado, cero agentes. Si la máquina no se desocupa, **no se corre y se dice**. Un rojo se diagnostica; no se tapa ni se relanza hasta que salga verde.
 
-**Zona crítica de noche:** si un lente dice «rompe» y no se resuelve en **una** vuelta correctiva, la unidad queda **sin commit**, con el hallazgo escrito. Nadie desempata por {{OWNER}}.
+## 3. `cierre`
 
-**Suite completa** (si tiene OK): una vez, con `bash scripts/tablero_ventanas.sh pesado noche -- <comando>`, árbol quieto, CI terminado, otras ventanas quietas, cero agentes corriendo. Si la máquina nunca se desocupa, **no se corre y se dice**. Un rojo se diagnostica; no se tapa ni se relanza hasta que salga verde.
-
-## 3. `cierre` — la mañana
-
-1. Integrá lo aprobado, mirá el `git status` **completo**, contá la deuda contra el `TECHNICAL_DEBT_SUMMARY.md` con el mismo método del inicio y corré `/cierre-bloque`.
-2. Lo no verificado se lista como **no verificado**. No hay «casi».
-3. Soltá el inhibidor de suspensión, borrá los despertadores sobrantes, liberá puertos y emuladores.
-4. **`/reporte-corto`** (~6 líneas): deuda antes → después, commits locales, pruebas, lo bloqueado y por qué, gasto real contra el presupuesto, y la palabra exacta que dispara el siguiente paso («decime "subí"»).
-5. Actualizá la ficha (hecho / falta / medido) y proponé a {{OWNER}} el ajuste de esta skill si algún número de arriba resultó falso.
+1. Integrá lo aprobado, `git status` **completo**, deuda contada con el mismo método del inicio, `/cierre-bloque`.
+2. Lo no verificado se lista como **no verificado**.
+3. Soltá el inhibidor, borrá los despertadores, `cerrar noche` en el tablero, liberá puertos y emuladores.
+4. **`/reporte-corto`**: deuda antes → después, commits locales, pruebas, lo bloqueado y por qué, gasto contra presupuesto y la palabra que dispara lo siguiente.
+5. Actualizá la ficha y proponé el ajuste de esta skill si algún número resultó falso.

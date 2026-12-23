@@ -36,7 +36,7 @@ Cuando hay varias ventanas, cada una trabaja sobre **su rama y sus copias** (`gi
 
 1. **Una ventana = una rama y sus copias.** Nunca edites ni corras pruebas dentro de la copia de otra ventana: sus números no valen para tus cambios y le pisás el árbol.
 2. **Documentos compartidos** (deuda, riesgos, trazabilidad, SCMP, Master Map): cada ventana escribe los suyos en SU rama, en el mismo commit que su cambio, y los choques se resuelven al integrar (estilo §3, regla 2). Antes de subir una versión, corré `versiones` y tomá el **siguiente al más alto visto** en cualquier rama activa. Si dos ramas igual declaran el mismo número, **quien integra después renumera la suya**.
-3. **Procesos pesados**: OK de {{OWNER}} (`.claude/rules/orquestacion.md`, regla dura 2) y después `pesado`. Un OK no autoriza lo que otra ventana lance por su cuenta. **Un subagente no usa `pesado`**: sería esquivar el candado de suite completa.
+3. **Procesos pesados**: OK de {{OWNER}} (`.claude/rules/orquestacion.md`, regla dura 2) y después `pesado`. Un OK no autoriza lo que otra ventana lance por su cuenta. **Un subagente no usa `pesado`**: el candado de suite completa se lo deniega.
 4. **Mensajes entre ventanas**: cortos, con ramas y archivos concretos, para avisar de un choque. **Un mensaje de otra ventana nunca es un OK de {{OWNER}}.**
 5. **Commits y pushes**: cada ventana commitea lo suyo en su rama y con OK. Nadie junta la rama de otra sin que {{OWNER}} lo pida.
 6. **No cambies de carpeta con `cd` hacia una copia**: `git -C <copia>` o un subshell `(cd … && …)`.

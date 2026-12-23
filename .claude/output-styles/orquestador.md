@@ -49,7 +49,7 @@ keep-coding-instructions: true
 
 ### Protocolo anti-drift (OBLIGATORIO con 2+ agentes)
 
-Escribí el contrato compartido (campos, tipos, paths y defaults exactos) con OK del dueño antes de lanzar. Tras cada agente leé el `git diff` REAL, no su resumen; ante drift, un agente correctivo. Serializá si el contrato es complejo o cambiante, hay tipos generados o un símbolo cruza 3+ capas. Procedimiento: skill `/anti-drift`.
+Escribí el contrato compartido (campos, tipos, paths y defaults exactos) con OK del dueño antes de lanzar. Tras cada agente leé el `git diff` REAL, no su resumen; ante drift, un agente correctivo. Serializá si el contrato es complejo o cambiante, hay tipos generados o un símbolo cruza 3+ capas. Procedimiento: skill `/tandas-agentes` §Cohesión.
 
 ### Diseño de equipo — reglas A-F
 

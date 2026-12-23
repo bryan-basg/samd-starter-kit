@@ -6,6 +6,23 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-23
+
+### Removed
+- **Cinco comandos dejan de existir; su contenido pasó a otra skill** (cambio incompatible):
+
+| Antes | Ahora |
+| --- | --- |
+| `/anti-drift` | `/tandas-agentes` §Cohesión |
+| `/matar-mutantes` | `/ola-mutation` (`recetas.md`) |
+| `/ci-rojo` | `/vigilar-pipelines`, modo C (`rojo.md`) |
+| `/diagnostico-prod-no-se-ve` | `/diagnostico-cloud` (`no-se-ve.md`) |
+| `/captura-sin-login` | `/revision-visual` (`captura.md`) |
+
+### Added
+- **Candado de esperas que no terminan** (`candado_espera_que_se_encuentra.py`): deniega un `pgrep -f`/`pkill -f` que se encuentra a sí mismo y dice cómo escribirlo bien.
+- **Registro de interrupciones** (`registrar_interrupcion.py`, hook `Interrupt`): anota fuera de git quién cortó un turno; `/trabajo-nocturno` lo mira al retomar. Necesita Claude Code 2.1.335 o posterior.
+
 ## [1.3.0] - 2026-12-23
 
 ### Changed
@@ -256,7 +273,8 @@ Primera versión publicada desde la 1.0.0 (2026-06-28): reúne todo lo que se ac
 - **Archivos de comunidad**: Contributing, Security policy, Code of Conduct, plantillas de issues/PR.
 - README bilingüe (EN/ES) con badges, scaffolding (`frontend/`/`app/`/`tests/`) y scripts (`init_kit`, `check_doc_links`, `run_local_ci`, `sast`, `export_openapi`).
 
-[Unreleased]: https://github.com/bryan-basg/samd-starter-kit/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/bryan-basg/samd-starter-kit/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/bryan-basg/samd-starter-kit/compare/v1.3.0...v2.0.0
 [1.3.0]: https://github.com/bryan-basg/samd-starter-kit/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/bryan-basg/samd-starter-kit/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/bryan-basg/samd-starter-kit/compare/v1.0.0...v1.1.0

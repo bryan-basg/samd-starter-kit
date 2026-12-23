@@ -1,9 +1,11 @@
 ---
-description: Diagnóstico en logging/monitoring de la nube del backend en prod — latencia de streams, fallas de un asistente conversacional en vivo, alertas y medición de CI.
+description: Diagnóstico en logging/monitoring de la nube del backend en prod — latencia de streams, fallas de un asistente conversacional en vivo, alertas, medición de CI y cambios que «no se ven» en producción.
 argument-hint: <opcional — síntoma, ej. "el asistente no responde" | "chat lento">
 ---
 
 Sos un asistente de diagnóstico en la nube de {{PROJECT_NAME}}. Todo esto es de solo lectura salvo que {{OWNER}} pida un cambio. Asumí que la CLI de tu proveedor cloud ({{CLOUD_STACK}}) ya está autenticada.
+
+**«Hice un cambio y no se ve en producción»**: seguí `.claude/skills/diagnostico-cloud/no-se-ve.md` (deploy, commits sin subir, caché del Service Worker).
 
 ## Datos fijos del entorno
 
@@ -52,7 +54,7 @@ gh run view <RUN_ID> --json conclusion,status,name
 gh run watch <RUN_ID> --exit-status   # bloqueante hasta cierre
 ```
 
-Si un workflow está en rojo, traé **logs FRESCOS** (los logs de runs viejos pueden expirar o devolver error de la API → re-disparar el workflow) y reproducí lo barato en local antes de teorizar: la caída puede ser ambiental (falta de memoria del runner, timeout, flaky), no de código.
+Si un workflow está en rojo: `/vigilar-pipelines`, modo C.
 
 ## Cierre
 

@@ -2,7 +2,7 @@
 description: Antes de lanzar una ola de auditoría con agentes (buscar defectos en una capa) y antes de fichar lo que traigan — brief obligatorio de 4 cláusulas, refutador independiente y clasificación en cubos 🔴/🟡/🧊.
 ---
 
-Vas a lanzar agentes a **BUSCAR defectos**, no a arreglarlos, en el proyecto {{PROJECT_NAME}}. El riesgo propio no es el consumo (`/tandas-agentes`) ni la cohesión (`/anti-drift`): es **la veracidad del hallazgo** — que sea falso, que ya esté arreglado o que su arreglo sea peor que el defecto.
+Vas a lanzar agentes a **BUSCAR defectos**, no a arreglarlos, en el proyecto {{PROJECT_NAME}}. El riesgo propio no es el consumo ni la cohesión (`/tandas-agentes`): es **la veracidad del hallazgo** — que sea falso, que ya esté arreglado o que su arreglo sea peor que el defecto.
 
 **Una ola no se juzga por cuántos hallazgos trae, sino por cuántos sobreviven a la refutación.**
 

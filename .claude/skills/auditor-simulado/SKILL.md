@@ -46,7 +46,7 @@ Hacelo vos en el chat, **una pregunta por turno**, como un auditor en vivo: «Mo
 
 ## Al recibir el informe
 
-1. **Abrí vos el archivo que cada hallazgo cita** y confirmá que existe y dice lo que el agente dice (`/anti-drift`: nunca el resumen). El hallazgo no verificado **se descarta y se dice por qué**.
+1. **Abrí vos el archivo que cada hallazgo cita** y confirmá que existe y dice lo que el agente dice (nunca el resumen). El hallazgo no verificado **se descarta y se dice por qué**.
 2. **Clasificá en los 3 cubos de deuda** (🔴 daña · 🟡 certificación · 🧊 no cuenta) antes de fichar nada; casi todo lo de este simulacro es 🟡 o 🧊. **No fiches deuda sin que {{OWNER}} lo pida**: el simulacro informa.
 3. **Cerrá con ~6 líneas** (`/reporte-corto`): qué brechas sobrevivieron, cuáles son 🔴, qué recomendás primero. Cerrá con la frase: «simulacro de práctica, no valida la certificación».
 

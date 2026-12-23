@@ -5,7 +5,7 @@ description: INVOCAR cuando {{OWNER}} pida dejar a Claude trabajando sin supervi
 
 # trabajo-nocturno — Trabajar sin el dueño delante
 
-Vas a trabajar **sin {{OWNER}} delante**. El riesgo no es la calidad de un agente (eso es `/anti-drift`) ni cuántos lanzar (`/tandas-agentes`): es **hacer de noche algo que nadie autorizó, quedarte parado a la primera hora por un permiso que faltó pedir, o quemar la ventana de uso y dejar el trabajo cortado**.
+Vas a trabajar **sin {{OWNER}} delante**. El riesgo no es la calidad de un agente ni cuántos lanzar (eso es `/tandas-agentes`): es **hacer de noche algo que nadie autorizó, quedarte parado a la primera hora por un permiso que faltó pedir, o quemar la ventana de uso y dejar el trabajo cortado**.
 
 Tres momentos: **`plan`** ({{OWNER}} presente) · **`despertar`** (cada despertador) · **`cierre`** (la mañana). Sin argumento: si hay una ficha de noche abierta en la memoria, es `despertar`; si no, `plan`.
 
@@ -42,12 +42,12 @@ Push · deploy · producción (incluye consultas que escriben) · merge a la ram
 
 ## 2. `despertar` — en cada despertador, en este orden
 
-1. **Leé la ficha** (OK, lo NO autorizado, `## Avance`). Si contradice tu recuerdo, manda la ficha.
+1. **Leé la ficha** (OK, lo NO autorizado, `## Avance`). Si el trabajo se cortó, mirá quién lo cortó en `~/.samd_ventanas/interrupciones.jsonl` (hook `Interrupt`): si fue {{OWNER}}, no retomes sin preguntar. Si contradice tu recuerdo, manda la ficha.
 2. **Corré `gasto.py`.** Semáforo (lo decide el **peor** entre la ventana de 5 h y la semanal): **< 80 %** lanzá · **80–90 %** no lances, revisá y documentá · **≥ 90 %** pará y esperá la renovación. «SIN DATO» (no hay dato o tiene más de 15 min) = no lances. Si falta ~1 h para renovar y la ventana va por debajo del 50 %, aplicá el paso 10 de `plan`.
 3. **Retomá antes de lanzar**: un agente cortado por límite sigue con `SendMessage`, no con uno nuevo. Uno «terminado» sin su `git diff` leído **no está terminado**. **Trabajo de OTRA ventana no se relanza sin preguntarle** (`ListAgents` / mensaje a esa sesión): archivos quietos no prueban que su agente murió, y dos agentes escribiendo la misma copia es el choque garantizado.
    **En la sesión principal no hagas `cd` a una copia o worktree**: usá `git -C <copia>` y rutas absolutas. Cada cambio de carpeta puede re-inyectar instrucciones de proyecto que se pagan en cada turno siguiente.
 4. **Mirá la máquina**: CI en un runner local, otras ventanas, memoria. **5–6 agentes a la vez** como máximo. Con el CI corriendo, nada de pruebas.
-5. **Lanzá una tanda** (`/tandas-agentes` + `/anti-drift`; lentes adversariales en zona crítica). Con commits locales sin push, la base del worktree se arma a mano: `isolation: worktree` nace de la rama remota, no de tus commits locales.
+5. **Lanzá una tanda** (`/tandas-agentes`; lentes adversariales en zona crítica). Con commits locales sin push, la base del worktree se arma a mano: `isolation: worktree` nace de la rama remota, no de tus commits locales.
 6. **Al volver cada agente**: diff real → pruebas del directorio → sabotaje de lógica **y** de enchufe (`CLAUDE.md` §ANÁLISIS DE IMPACTO) elegido por otro agente → trazabilidad en el mismo commit local (`git commit -m <msg> -- <rutas>`).
 7. **Actualizá `## Avance` en cada unidad**, no al final: hash, ficha, números de pruebas, lo que quedó a medias y el % de la ventana. Es lo que permite seguir si la sesión se corta.
 

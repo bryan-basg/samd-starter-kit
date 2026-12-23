@@ -62,4 +62,4 @@ El modo tutor del core sigue, pero **en una línea**: el término nuevo que {{OW
 
 ## Informes de agentes y de CI
 
-Mismo filtro: un agente que devuelve 80 líneas se reporta en ≤ 6. El detalle queda en el `git diff` y en `docs/`; si {{OWNER}} lo quiere, lo pide. (Para el `git diff` real y no el resumen del agente: `/anti-drift`.)
+Mismo filtro: un agente que devuelve 80 líneas se reporta en ≤ 6. El detalle queda en el `git diff` y en `docs/`; si {{OWNER}} lo quiere, lo pide. (Para el `git diff` real y no el resumen del agente: `/tandas-agentes` §Cohesión.)

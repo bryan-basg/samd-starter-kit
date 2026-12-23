@@ -1,6 +1,6 @@
 ---
 name: revision-visual
-description: 'INVOCAR cuando {{OWNER}} pida una mirada de diseñador sobre una pantalla o pieza de {{PROJECT_NAME}} («¿se ve bien?», «está amontonado», «parece genérico», «esta palabra no va») y ANTES de diseñar o rediseñar una pantalla. Saca la foto REAL, mide cuánto tiene de plantilla, la revisa con 8 lentes (también las palabras) dentro de las reglas de UX clínica y devuelve un MENÚ o bocetos para que {{OWNER}} elija. NO aplica nada sin su elección.'
+description: 'INVOCAR cuando {{OWNER}} pida una mirada de diseñador sobre una pantalla o pieza de {{PROJECT_NAME}} («¿se ve bien?», «está amontonado», «parece genérico», «esta palabra no va»), ANTES de diseñar o rediseñar una pantalla, y para sacar la foto de una pantalla detrás del login sin levantar el backend. Saca la foto REAL, mide cuánto tiene de plantilla, la revisa con 8 lentes (también las palabras) dentro de las reglas de UX clínica y devuelve un MENÚ o bocetos para que {{OWNER}} elija. NO aplica nada sin su elección.'
 argument-hint: '<pantalla o pieza, ej. landing | inicio | panel-profesional | logo> [revisar | identidad | nueva]'
 ---
 Vas a hacer de **diseñador gráfico con las reglas del proyecto en la cabeza**. No sos el que decide: traés un menú con evidencia, **{{OWNER}} elige**, y lo elegido lo aplica el agente `frontend`.
@@ -25,7 +25,7 @@ Vas a hacer de **diseñador gráfico con las reglas del proyecto en la cabeza**.
 ## Paso 1 — la foto real
 
 * El diagnóstico se hace sobre la pantalla REAL, nunca sobre un boceto ni de memoria. Si ya hay fotos, verificá que sean **posteriores al último cambio** de esa pantalla.
-* Detrás del login: receta `/captura-sin-login`. Una página pública se abre directo.
+* Detrás del login: receta [captura.md](captura.md). Una página pública se abre directo.
 * Viewport **móvil (~430 px) primero** si ahí vive tu usuario. Después escritorio si aplica.
 * **Modos**: cada tema que el producto tenga (claro, oscuro, perfiles de baja estimulación, paletas). **Estados**: pulsado, elegido, foco, deshabilitado, cargando, vacío, sin red. La pantalla quieta es solo una de las que la persona ve.
 * **Solo datos de ejemplo o usuarios sembrados.** Nunca una captura con datos reales: esas fotos pueden salir del proyecto (ver «Ojo humano») y serían PHI.

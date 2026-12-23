@@ -1,11 +1,11 @@
 ---
 name: ola-mutation
-description: Procedimiento completo de una ola de mutation testing (Stryker/mutmut o equivalente) — candidatos, agentes escriben tests, suite verde, OK para correr el motor, leer scores. Úsala cuando el usuario pida atacar mutantes sobrevivientes de un área/archivos concretos, subir el score de mutación de un módulo, u organizar una tanda de tests killer antes de correr el motor de mutation.
+description: Procedimiento completo de una ola de mutation testing (Stryker/mutmut o equivalente) — candidatos, agentes escriben tests, suite verde, OK para correr el motor, leer scores. Úsala cuando el usuario pida atacar mutantes sobrevivientes de un área/archivos concretos, subir el score de mutación de un módulo, organizar una tanda de tests killer antes de correr el motor, o matar un mutante superviviente concreto (recetas en recetas.md).
 ---
 
 # ola-mutation — Ola de mutation testing por área
 
-Orquesta una ola de mutation testing del proyecto con el motor de mutation configurado (frontend/backend, SaMD Clase B §5.7.4, meta según umbral vigente del proyecto). Se ataca por ÁREAS acotadas, no una corrida full de varias horas de una sola vez. El patrón canónico es: candidatos → agentes escriben tests killer → suite unitaria local VERDE → recién ahí OK para correr el motor de mutation → leer scores.
+Orquesta una ola de mutation testing del proyecto con el motor de mutation configurado (frontend/backend, SaMD Clase {{SAMD_CLASS}} §5.7.4, meta según umbral vigente del proyecto). Se ataca por ÁREAS acotadas, no una corrida full de varias horas de una sola vez. El patrón canónico es: candidatos → agentes escriben tests killer → suite unitaria local VERDE → recién ahí OK para correr el motor de mutation → leer scores.
 
 ## Cuándo usarla
 
@@ -17,7 +17,7 @@ Orquesta una ola de mutation testing del proyecto con el motor de mutation confi
 ## Patrón canónico (en ESTE orden, es load-bearing)
 
 1. **Identificar candidatos** (barato, sin máquina): del reporte de mutación baseline (ej. `mutation.json` o equivalente del motor usado), priorizar archivos con más mutantes vivos (`Survived`/`NoCoverage`). Extraé la lista de survivors por archivo ANTES de lanzar agentes.
-2. **Lanzar agentes, uno por archivo, en TANDAS de ≤12** (regla B del estilo «Orquestador SaMD» §2, y **cuenta también a los verificadores**: 6 archivos con 1 revisor cada uno ya son 12). Brief duro: target ≥ umbral individual, listado de survivors específico, y las reglas anti-drift del proyecto. Una ola de 20-30 archivos son **dos o tres tandas**, no una — **entre tanda y tanda se PARA y se PREGUNTA** con el costo real de la anterior (skill `/tandas-agentes`). Regla dura aparte: **NO lanzar los agentes que escriben tests EN PARALELO con el motor de mutation** — el motor congela la lista de tests en el dry-run inicial y los tests nuevos no entran.
+2. **Lanzar agentes, uno por archivo, en TANDAS de ≤12** (regla B del estilo «Orquestador SaMD» §2, y **cuenta también a los verificadores**: 6 archivos con 1 revisor cada uno ya son 12). Brief duro: target ≥ umbral individual, listado de survivors específico, y el contrato de la tanda (`/tandas-agentes`). Una ola de 20-30 archivos son **dos o tres tandas**, no una — **entre tanda y tanda se PARA y se PREGUNTA** con el costo real de la anterior (skill `/tandas-agentes`). Regla dura aparte: **NO lanzar los agentes que escriben tests EN PARALELO con el motor de mutation** — el motor congela la lista de tests en el dry-run inicial y los tests nuevos no entran.
 3. **Esperar a que TODOS los agentes terminen.**
 4. **Correr la suite de tests unitarios COMPLETA** (no sólo los archivos nuevos): los flakys orden-dependientes por fuga de estado entre tests sólo se exponen en la suite full. Arreglar rojos antes de seguir. Si aparece una fuga de estado, diagnosticar por bisección (aislar el archivo sospechoso, correr en orden fijo, identificar quién contamina a quién) antes de tocar producción.
 5. **Pedir OK explícito al dueño del proyecto para correr el motor de mutation** (proceso pesado local — checklist antes de una corrida full: refrigeración del equipo OK, navegador pesado cerrado, sin paralelismo de otros runners, procesos idle matados, concurrencia configurada dejando núcleos libres para el SO).
@@ -37,6 +37,8 @@ Orquesta una ola de mutation testing del proyecto con el motor de mutation confi
 Si tras una corrida del motor el score subió **muy poco** pese a haber agregado muchos tests killer → sospechar que los tests NO se incluyeron (se crearon después del dry-run). Verificá en el log del motor la línea que reporta cuántos archivos y tests encontró, y comparala con los timestamps de los archivos de test nuevos. Si el conteo de tests es viejo, re-correr el motor (el modo incremental suele ser rápido porque el cache ya está caliente).
 
 ## Otras trampas comunes de mutation testing
+
+**Un mutante raro que no muere** (default de `t()`, `useState` inicial, módulo mockeado, constante de módulo): la receta con código está en [recetas.md](recetas.md).
 
 - Un mock de la función de traducción/formato que ignora la clave real puede generar cientos de mutantes de literales de texto falsos-equivalentes. Palanca principal: convertir el mock en un spy que preserve el comportamiento real y assertar sobre los argumentos recibidos.
 - Constantes definidas a nivel de módulo (arrays/objetos evaluados al cargar el archivo) pueden reportarse como vivas bajo un análisis de cobertura "por test" — cambiar a análisis de cobertura global para ese batch.

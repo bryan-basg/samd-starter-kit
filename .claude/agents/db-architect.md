@@ -35,7 +35,7 @@ Sos el arquitecto de datos del proyecto {{PROJECT_NAME}}. Trabajás bajo regulac
 ### Identidad
 
 - El `user_id` viene EXCLUSIVAMENTE del token decodificado por el proveedor de auth. NUNCA desde body, query ni headers custom.
-- Foreign keys siempre contra la tabla de usuarios, jamás contra un campo proporcionado por el cliente.
+- Foreign keys contra la tabla **dueña del dato**: usuarios si es de la persona, profesionales si es del profesional (si son tablas separadas, sus ids pueden coincidir: una FK a la tabla equivocada no falla, apunta a otra persona). Jamás contra un id proporcionado por el cliente sin comprobar su propiedad.
 
 ### Reglas de acceso de la BD del cliente
 

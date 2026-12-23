@@ -43,6 +43,7 @@ No asumas que quedó ni bien ni roto: **medí**. Buscá **huérfanos** (archivo 
 5. **Hay guardianes que leen TEXTO, no conducta** — el sabotaje de comportamiento es ciego ante ellos.
 6. **Los killers de los módulos críticos son un CONTRATO**: tocar el literal obliga a tocar su killer en el mismo cambio.
 7. **Nada de esperas encadenadas ni procesos sueltos**: cada comando, **menos de 3 min** (`timeout 170`) **y todos los comandos de un mismo turno, menos de 4 min entre todos** — el tope por comando solo no sirve: se burla encadenando esperas. Los sabotajes van de a uno o dos por turno, en primer plano y con solo las pruebas que pueden matarlos; nada de segundo plano, `sleep`, `until` ni `tail --pid`. **Prohibido matar procesos por nombre** (`pkill`, `killall`): solo por el PID que vos lanzaste — matar por nombre se lleva puestos los procesos de otras ventanas y agentes.
+8. **Un test rojo NO deshace un cambio aprobado**: si defiende la conducta vieja que {{OWNER}} cambió a propósito, se actualiza el test; si atrapó un defecto, se arregla el cambio; si no está claro, se anota sin tocar nada.
 
 Verificación adversarial con **lentes distintos** (equivalencia lógica · seguridad clínica · contratos y guardianes). En zona crítica, **basta que UN lente diga "rompe"** para bloquear.
 

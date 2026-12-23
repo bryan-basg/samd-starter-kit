@@ -6,7 +6,23 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-23
+
+### Added
+- **Skill `/coordinar-ventanas` + `scripts/tablero_ventanas.sh`** (sync 2026-12-23): tablero fuera de git para varias ventanas de Claude Code sobre el mismo repo — quién toca qué, la versión de cada documento DHF en cada rama (el choque se ve antes de integrar) y un solo proceso pesado a la vez en la máquina. Es voluntario y lo dice. `candado_suite_completa.py` deniega `pesado` dentro de un subagente.
+- **Skill `/limpiar-copias` + `scripts/informe_de_copias.sh`** (sync 2026-12-23): qué copias (`git worktree`) se pueden borrar sin perder nada. Solo lee; borra la sesión principal, con OK y copia por copia, nunca ramas. Sobre la referencia, suma los archivos que git ignora (un `.env`): `git worktree remove` los borra sin avisar; y ante la duda cae a `REVISAR`, nunca a `SEGURA`. Contrato de los dos: `tests/test_tablero_y_copias.py` (13 casos; 6 sabotajes rojean).
+- **Skill `/mensajes-al-usuario`** (sync 2026-12-23): qué lee una persona cuando algo falla — qué pasó, qué pasa con lo suyo, qué puede hacer.
+
+### Fixed
+- **`/rotar-secreto-prod` ya no pasa el valor del secreto por el historial ni por la sesión**, y su receta de llave de cifrado reutilizaba el lugar de la llave vieja: ahora cada rotación estrena versión y secreto (un slot que ya escribió está congelado), fijada igual en el servicio y en el job de migraciones.
+- **`/migracion-manual-db` comprueba antes si la migración escribe datos cifrados**: con la llave local dejaba datos ilegibles en producción sin error. Aplica una revisión objetivo, no `head`.
+- **`check_doc_anchors.py`** conserva el guion bajo dentro de un `código` del título, como GitHub: daba por rota un ancla sana.
+
 ### Changed
+- **`/revision-visual` pasa de 6 a 8 lentes** (sync 2026-12-23): identidad (logo tapado y cuenta de plantilla) y palabras; modos `identidad` y `nueva`, con bocetos; estados además de temas.
+- **Documentos DHF con varias ventanas** (estilo «Orquestador SaMD» §3, regla 2): cada ventana escribe los suyos en su rama, junto con su cambio, y una sola integra. Antes los consolidaba una ventana de docs, en contra de «la documentación va junto con el cambio».
+- **Un test rojo no deshace un cambio aprobado** (`.claude/rules/testing.md` y cláusula 8 de `/tandas-agentes`).
+- **Agentes**: `samd-audit-trace` busca los tests que importan el módulo (no solo los que se llaman igual) y pide SCMP + Master Map en cambios de gobernanza; `docs-dhf` mantiene el SCMP; `db-architect` apunta las FK a la tabla dueña del dato; `frontend` lee la identidad antes de una pantalla nueva.
 - **DB Tier y Nightly Mutation dicen por qué fallan en el esqueleto** (`.github/workflows/db-tier.yml`, `nightly-mutation.yml`): son plantillas dormidas (sin migraciones ni tests de Postgres; Stryker es opt-in) y su rojo decía «alembic: command not found» / «npx canceled». Ahora un primer paso falla con el motivo y qué agregar. Siguen en rojo a propósito: un gate sin objetivo no aprueba por vacío.
 - **Dependabot agrupa por ecosistema** (`.github/dependabot.yml`): las versiones menores y los parches de npm, pip y GitHub Actions llegan en **un PR por semana y por ecosistema**, en vez de uno por librería (el 2026-11-29 se apilaron 9). Las versiones mayores y las actualizaciones de seguridad siguen llegando sueltas, a propósito. Validado contra el esquema oficial de SchemaStore; guardián `tests/test_dependabot_agrupado.py`.
 - **Portada del README con fondo transparente** (`.github/social-preview.png` y `-dark.png`): se apoya sobre el fondo de quien la muestre en vez de pintar un rectángulo blanco o azul noche. Siguen siendo dos (texto oscuro para el tema claro, claro para el oscuro); la fuente `.github/social-preview.src.html` documenta el flag de Chrome que hace falta para regenerarlas sin fondo.
@@ -226,6 +242,7 @@ Primera versión publicada desde la 1.0.0 (2026-06-28): reúne todo lo que se ac
 - **Archivos de comunidad**: Contributing, Security policy, Code of Conduct, plantillas de issues/PR.
 - README bilingüe (EN/ES) con badges, scaffolding (`frontend/`/`app/`/`tests/`) y scripts (`init_kit`, `check_doc_links`, `run_local_ci`, `sast`, `export_openapi`).
 
-[Unreleased]: https://github.com/bryan-basg/samd-starter-kit/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/bryan-basg/samd-starter-kit/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/bryan-basg/samd-starter-kit/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/bryan-basg/samd-starter-kit/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/bryan-basg/samd-starter-kit/releases/tag/v1.0.0

@@ -51,6 +51,15 @@ def test_el_slug_conserva_acentos_como_github(anchors):
     assert anchors.github_slug("Refutación: ¿qué pasó?") == "refutación-qué-pasó"
 
 
+@pytest.mark.parametrize("titulo, slug", [
+    ("El campo `risk_level`", "el-campo-risk_level"),       # literal dentro de backticks
+    ("El campo _importante_ `a_b` y `c*d`", "el-campo-importante-a_b-y-cd"),
+    ("Ver [la `guia_x`](otra.md)", "ver-la-guia_x"),         # código dentro de un enlace
+])
+def test_el_codigo_de_un_titulo_conserva_su_guion_bajo(anchors, titulo, slug):
+    assert anchors.github_slug(anchors.clean_heading_text(titulo)) == slug
+
+
 def test_un_ancla_sin_acento_contra_un_titulo_con_acento_esta_rota(anchors, tmp_path):
     doc = _doc(tmp_path, "a.md", "# Refutación\n\nVer [aquí](#refutacion).\n")
     assert len(anchors.check_file(doc, tmp_path)) == 1

@@ -136,6 +136,9 @@ def _es_pesado(toks: list[str]) -> bool:
         return motivo_de_bloqueo(" ".join(toks[1:])) is not None
     if _SCRIPT_PESADO.search(cabeza):
         return True
+    if cabeza == "tablero_ventanas.sh":
+        # `pesado <ventana> -- <cmd>` es de la sesión principal: quien lo usa ya declara que es pesado.
+        return toks[1:2] == ["pesado"]
     if cabeza in ("npx", "bunx"):
         toks = [x for i, x in enumerate(toks[1:]) if i or not x.startswith("-")]
         while toks and toks[0].startswith("-"):

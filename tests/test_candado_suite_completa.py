@@ -75,6 +75,11 @@ BLOQUEADOS = [
     "bash <<'X'\npytest -q\nX",
     "cat <<< hola\npytest",
     "echo $((1 << 2))\npytest",
+    # El tablero de ventanas: `pesado` ejecuta lo que le pasen (sync 2026-12-23: pasaba entero).
+    "bash scripts/tablero_ventanas.sh pesado A -- pytest -q",
+    "scripts/tablero_ventanas.sh pesado A pytest -q",
+    "cd /repo && bash /repo/scripts/tablero_ventanas.sh pesado noche -- make test",
+    "bash -c 'bash scripts/tablero_ventanas.sh pesado A -- pytest'",
 ]
 
 # Comandos que un subagente SÍ puede correr (sus propios tests / escaneos cortos).
@@ -106,6 +111,9 @@ PERMITIDOS = [
     "pip install pytest",
     "git commit -m 'x; pytest'",
     "pytest tests/unit/",
+    "bash scripts/tablero_ventanas.sh ver",
+    "bash scripts/tablero_ventanas.sh versiones",
+    "bash scripts/tablero_ventanas.sh declarar pesado 'app/'",
 ]
 
 

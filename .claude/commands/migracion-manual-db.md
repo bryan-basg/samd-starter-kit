@@ -1,6 +1,6 @@
 ---
 description: Aplica una migración de esquema MANUAL contra la base de datos de producción desde local (túnel/proxy al motor gestionado + driver síncrono + comando de migración).
-argument-hint: <opcional — revisión o "head">
+argument-hint: <revisión objetivo>
 ---
 
 Sos un asistente que aplica una migración de esquema manual contra la base de datos de producción de {{PROJECT_NAME}} ({{DB_STACK}} sobre {{CLOUD_STACK}}). **Ojo de proceso:** si tu deploy normal migra solo vía un job/paso automatizado (que aborta el deploy si la migración falla), esta receta MANUAL es sólo para pasos diferidos, recuperación, o rotación de claves/re-cifrado de datos sensibles — NO reemplaza el flujo normal.
@@ -15,6 +15,15 @@ Sos un asistente que aplica una migración de esquema manual contra la base de d
 - Instancia gestionada: `<proyecto>:<región>:<instancia>` ({{DB_STACK}})
 - Secreto de conexión: `DATABASE_URL` (o el nombre que uses en tu gestor de secretos de {{CLOUD_STACK}})
 - Binarios: el proxy/túnel del proveedor de nube (ej. `cloud-sql-proxy` o equivalente) y el binario de migración de tu entorno virtual (ej. `venv/bin/alembic`)
+
+## Antes de aplicar: ¿qué hay pendiente, y cifra datos sensibles?
+
+El `.env` local no tiene las llaves de cifrado de producción, y en desarrollo muchos servicios de cifrado caen a una llave de reemplazo. Una migración que **escriba** columnas cifradas correría con esa llave y dejaría datos ilegibles en producción, sin ningún error. Por eso, ANTES del paso 3:
+
+1. Con el túnel arriba, `alembic current` y `alembic heads`. Sin diferencia no hay nada que aplicar: **no corras `upgrade`**.
+2. Si hay pendientes, leelas: ¿alguna escribe datos cifrados?
+3. **Si alguna lo hace, no uses el `.env` local.** Hacen falta el entorno de producción y las llaves vivas, en las mismas versiones que el deploy, puestas por {{OWNER}} con `!` y sin imprimirlas (`/rotar-secreto-prod`). Sin eso, no se aplica. Prohibido copiar llaves de producción al `.env`.
+4. Aplicá hasta una **revisión objetivo explícita**; `head` solo si {{OWNER}} lo pidió: puede incluir una migración que el deploy todavía no quiere correr.
 
 ## Receta (4 pasos)
 
@@ -36,7 +45,7 @@ m = re.match(r'postgresql\+asyncpg://([^:]+):([^@]+)@/([^?]+)\?host=', v)
 print(f'postgresql+psycopg2://{m.group(1)}:{m.group(2)}@127.0.0.1:5433/{m.group(3)}')
 ")
 venv/bin/alembic current    # ver en qué revisión está prod
-venv/bin/alembic upgrade head
+venv/bin/alembic upgrade <revisión-objetivo>   # ver «Antes de aplicar»
 
 # 4) Cerrar el proxy
 kill "$PROXY_PID"   # por PID, nunca por nombre: `pkill` se lleva los túneles de otras ventanas

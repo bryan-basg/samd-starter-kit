@@ -32,7 +32,7 @@ Requiere rotación versionada: blobs con prefijo (`v2:`), registro de llaves y u
 1. **{{OWNER}} crea la llave en un secreto DEDICADO y NUEVO**: `openssl rand -base64 48 | tr -d '\n' | gcloud secrets versions add <NOMBRE_LLAVE_NUEVA> --data-file=-`. **No se tocan los anteriores**: descifran lo ya escrito.
 2. **Mapeala al servicio Y al job de migraciones en el mismo paso**, fijada a su versión, en modo aditivo, y añadila al manifiesto o el próximo deploy la borra.
 3. **Verificá**: health 200, login y una pantalla que lea datos cifrados; sin avisos de desajuste en los registros y sin jobs corridos en la ventana con otra llave.
-4. **Re-cifrá lo viejo** por conexión directa, con **todas** las llaves vivas: el script apunta a la versión nueva, dry-run → revisar números → aplicar.
+4. **Re-cifrá lo viejo** por el túnel o proxy seguro, con las variables de producción (**entorno=producción** y **todas** las llaves vivas; con el entorno local, el cifrado puede caer a la llave de desarrollo sin avisar): el script apunta a la versión nueva, dry-run → revisar números → aplicar.
 5. **Con lo viejo en 0**, retirá la variable de la llave anterior (decisión aparte) y cerrá la ficha de deuda.
 
 ## Reglas duras

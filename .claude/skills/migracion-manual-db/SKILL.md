@@ -20,7 +20,7 @@ El `.env` local no tiene las llaves de producción, y en desarrollo el cifrado s
 
 1. Con el túnel arriba, `alembic current` y `alembic heads`. Sin diferencia, **no corras `upgrade`**.
 2. Leé las pendientes: ¿alguna escribe datos cifrados?
-3. **Si alguna lo hace, no uses el `.env` local.** Hacen falta las llaves vivas, en las mismas versiones que el deploy, puestas por {{OWNER}} sin imprimirlas (`/rotar-secreto-prod`). Sin eso, no se aplica. Prohibido copiar llaves de producción al `.env`.
+3. **Si alguna lo hace, no uses el `.env` local.** Hacen falta **el entorno de producción** (la variable que lo declara, no solo las llaves) y las llaves vivas, en las mismas versiones que el deploy, puestas por {{OWNER}} sin imprimirlas (`/rotar-secreto-prod`). Sin eso, no se aplica. Prohibido copiar llaves de producción al `.env`.
 4. Aplicá hasta una **revisión explícita**; `head` solo si {{OWNER}} lo pidió.
 
 ## Procedimiento

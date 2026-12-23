@@ -41,7 +41,7 @@ Push · deploy · producción (también consultas que escriben) · merge a la ra
 
 **Zona crítica:** si un lente dice «rompe» y no se resuelve en **una** vuelta correctiva, la unidad queda **sin commit**, con el hallazgo escrito.
 
-**Suite completa** (con OK): una vez, `bash scripts/tablero_ventanas.sh pesado noche -- <comando>`, árbol quieto, CI terminado, cero agentes. Si la máquina no se desocupa, **no se corre y se dice**. Un rojo se diagnostica; no se tapa ni se relanza hasta que salga verde.
+**Suite completa** (con OK): una vez, `bash scripts/tablero_ventanas.sh pesado noche -- <comando>`, árbol quieto, CI terminado, otras ventanas quietas, cero agentes. Si la máquina no se desocupa, **no se corre y se dice**. Un rojo se diagnostica; no se tapa ni se relanza hasta que salga verde.
 
 ## 3. `cierre`
 

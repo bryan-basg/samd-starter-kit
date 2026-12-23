@@ -21,7 +21,7 @@ Cifrado en reposo y en tránsito, gestión de claves, identidad y JWT, middlewar
 - **Los logs no llevan** PII en claro, contenido clínico, tokens ni claves. Sí: `user_id` (UUID o hash), endpoint, método, status, timestamp y request_id.
 - **Importar o combinar datos de identidad ajena usa una lista positiva de campos**, nunca una negra. Email, rol, flags de administrador, ids del proveedor y hash de contraseña NUNCA están en ella. No se debilita el test que lo verifica.
 - **Los secretos se comparan en tiempo constante** (`hmac.compare_digest`), nunca con `==`.
-- **La severidad la decide quién queda expuesto.** Lo que solo afecta al equipo interno puede esperar si el contexto lo justifica; lo que afecta a una persona usuaria o a datos de terceros (IDOR, CVE del cliente, PII/PHI en logs) **nunca** se relaja. Una clave pública por diseño no es el hallazgo: el riesgo es el abuso de cuota.
+- **La severidad la decide quién queda expuesto.** Lo que solo afecta al equipo interno puede esperar si el contexto lo justifica; lo que afecta a una persona usuaria o a datos de terceros (IDOR, CVE del cliente, bloqueos regulatorios de la clase del producto, PII/PHI en logs) **nunca** se relaja. Una clave pública por diseño no es el hallazgo: el riesgo es el abuso de cuota.
 
 ## Herramientas
 

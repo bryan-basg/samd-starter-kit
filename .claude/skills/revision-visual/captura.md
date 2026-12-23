@@ -1,9 +1,4 @@
----
-name: captura-sin-login
-description: Monta un harness efímero de dev-server + navegador headless para screenshotear una pantalla detrás de login sin levantar el backend, y lo borra al final. Usala cuando {{OWNER}} pida ver cómo quedó una pantalla, componente o flujo del frontend que vive detrás de auth, y no valga la pena levantar el stack completo (emuladores/BD + backend + dev-server) solo para una captura.
----
-
-# captura-sin-login — harness efímero de screenshot detrás de login
+# Foto de una pantalla detrás del login, sin levantar el backend
 
 Para mostrarle a {{OWNER}} cómo se ve una pantalla del frontend ({{FRONTEND_STACK}}) que vive detrás del login, SIN levantar el stack completo (emuladores/BD + backend + dev-server), el truco es montar un harness de captura temporal que importa el componente REAL con sus estilos reales, mockea sólo los hooks/servicios que sin backend auto-ocultan el contenido, screenshotea con un navegador headless local (ej. Playwright/Chromium), y se borra después.
 

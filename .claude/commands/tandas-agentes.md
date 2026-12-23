@@ -1,9 +1,13 @@
 ---
-description: Reparte un trabajo grande en TANDAS de máximo 12 subagentes, con parada obligatoria y OK del dueño entre tanda y tanda — presupuesto medido, verificación del diff real y recuperación si una tanda muere a mitad.
+description: Orquesta 2 o más subagentes sin que diverjan (contrato compartido, git diff real) y reparte un trabajo grande en TANDAS de máximo 12, con presupuesto y OK del dueño entre tanda y tanda.
 argument-hint: <el trabajo a repartir, p.ej. "los 43 avisos de lint">
 ---
 
-Vas a repartir un trabajo grande entre subagentes en el proyecto {{PROJECT_NAME}}. **El riesgo que este comando ataca NO es la calidad (eso es `/anti-drift`): es el CONSUMO.** Una tanda encadenada tras otra sin preguntar quema la cuota de {{OWNER}} en una tarde, y el modo de fallo real no es "sale caro": es que el límite se agote a mitad de una tanda y los agentes mueran **con el trabajo escrito y sin verificar**.
+Vas a repartir un trabajo grande entre subagentes en el proyecto {{PROJECT_NAME}}. Hay dos riesgos: que los cambios **no encajen entre sí** y el **CONSUMO**. Una tanda encadenada tras otra sin preguntar quema la cuota de {{OWNER}} en una tarde, y el modo de fallo real no es "sale caro": es que el límite se agote a mitad de una tanda y los agentes mueran **con el trabajo escrito y sin verificar**.
+
+## Cohesión — obligatoria con 2+ agentes
+
+Contrato compartido literal (campos, tipos, paths, defaults) con OK antes de lanzar, y citado en cada brief · `git diff` REAL tras cada agente · ante drift, UN agente correctivo · serializá si el contrato cambia, hay tipos generados o un símbolo cruza 3+ capas. Los 7 pasos: skill, §Cohesión.
 
 ## Las 2 reglas duras
 
@@ -27,7 +31,7 @@ El investigativo cuesta el doble y **lo vale**: en la tanda que fijó ese númer
 2. **Partí en tandas de ≤12**, ordenadas por rendimiento: lo barato y de bajo riesgo primero, lo delicado al final.
 3. **Presentá el plan con el costo estimado y esperá OK.**
 4. **Lanzá UNA tanda.** Nunca dos a la vez (comparten máquina; puede haber otras ventanas abiertas — estilo «Orquestador SaMD» §3).
-5. **Verificá vos el `git diff` REAL**, no el summary (`/anti-drift`): medida objetiva, type-check, tests del módulo y `git status` por temporales y huérfanos.
+5. **Verificá vos el `git diff` REAL**, no el summary: medida objetiva, type-check, tests del módulo y `git status` por temporales y huérfanos.
 6. **Reportá y PREGUNTÁ**: qué se hizo, cuántos tokens costó, qué encontraron los revisores y qué falta.
 
 ## Si una tanda muere a mitad

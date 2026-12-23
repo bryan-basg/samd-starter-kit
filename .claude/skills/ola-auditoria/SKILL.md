@@ -4,7 +4,7 @@ description: Invocar ANTES de lanzar una ola de auditoría con agentes (buscar d
 ---
 Vas a lanzar agentes a **BUSCAR defectos**, no a arreglarlos. El riesgo propio es **la calidad del hallazgo**.
 
-> **Las tres hermanas se usan juntas**: `/tandas-agentes` → el **CONSUMO** (tamaño, costo, parar entre tandas) · `/anti-drift` → la **COHESIÓN** (contrato literal, `git diff` real) · **esta** → la **VERACIDAD** de lo que se ficha.
+> **Las dos hermanas se usan juntas**: `/tandas-agentes` → el **CONSUMO** (tamaño, costo, parar entre tandas) y la **COHESIÓN** (contrato literal, `git diff` real) · **esta** → la **VERACIDAD** de lo que se ficha.
 > El razonamiento completo detrás de cada trampa: [reference.md](reference.md).
 
 ## La regla que gobierna todo lo demás
@@ -41,7 +41,7 @@ Un hallazgo que dispare cambio en algoritmo clínico, schema, regla de negocio o
 
 ## Al recibir lo que traen
 
-1. **Leé el `git diff` REAL, nunca el summary** (`/anti-drift`). En una ola de solo lectura el equivalente es **abrir el `ruta/archivo.py::símbolo` que citan**.
+1. **Leé el `git diff` REAL, nunca el summary**. En una ola de solo lectura el equivalente es **abrir el `ruta/archivo.py::símbolo` que citan**.
 2. **Recontá con la MISMA implementación del paso 1** y reportá el delta.
 3. **Clasificá en cubos ANTES de escribir el índice.** Sin esto la ola vuelca la mayoría de sus P2/P3 en 🔴 y deshace la separación en una sola tanda.
 4. **Un hallazgo no verificado ≠ deuda.** Si no sobrevivió a la refutación, no se ficha: se reporta como descartado y **por qué**.

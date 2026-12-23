@@ -1,9 +1,4 @@
----
-name: matar-mutantes
-description: Kit de recetas de killers puntuales de Stryker/mutation testing (i18n defaults, useState boolean SSR, módulos mockeados, prop-injection, constantes top-level). Úsala cuando un reporte de mutation testing muestra mutantes "Survived" raros o difíciles de matar y hace falta diagnosticar el patrón exacto antes de escribir el test killer, o cuando el usuario pregunta cómo matar un mutante superviviente concreto.
----
-
-# matar-mutantes — Recetas de killers puntuales de mutation testing
+# Recetas para matar mutantes puntuales
 
 Cada tipo de mutante "raro" que sobrevive en el frontend tiene una receta probada. El procedimiento es: diagnosticar el tipo de mutante en el reporte y aplicar la receta correspondiente. Antes de gastar una corrida completa de mutation testing, hacé sanity-check manual: mutá la línea a mano (sed/python) y verificá que el test rojea.
 

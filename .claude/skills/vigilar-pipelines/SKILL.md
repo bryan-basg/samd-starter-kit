@@ -1,13 +1,13 @@
 ---
 name: vigilar-pipelines
-description: 'INVOCAR justo DESPUÉS de cada push a la rama principal, y cuando {{OWNER}} pregunte «¿cómo está todo?», «¿qué hay en rojo?» o por los pipelines. Sigue el envío hasta producción SANA (CI, despliegues, migraciones, registros) y revisa TODOS los workflows, también los programados: cuáles están rojos, desde cuándo y por qué, cuáles dejaron de correr, y las alertas graves de Dependabot sin perdón. Solo lee; NO relanza, NO hace push.'
+description: 'INVOCAR justo DESPUÉS de cada push a la rama principal, cuando {{OWNER}} pregunte «¿cómo está todo?», «¿qué hay en rojo?» o por los pipelines, y cuando un workflow falla y hay que saber si es código o ambiente. Sigue el envío hasta producción SANA (CI, despliegues, migraciones, registros) y revisa TODOS los workflows, también los programados: cuáles están rojos, desde cuándo y por qué, cuáles dejaron de correr, y las alertas graves de Dependabot sin perdón. Solo lee; NO relanza, NO hace push.'
 ---
 
 # vigilar-pipelines — del push a producción sana, y la foto de todos los flujos
 
-Dos modos. Ambos son de **solo lectura**: relanzar un flujo, un segundo push, tocar producción o arreglar el rojo piden el OK de {{OWNER}}.
+Tres modos: seguir un envío (A), la foto de todos (B) y diagnosticar un rojo (C). Todos son de **solo lectura**: relanzar un flujo, un segundo push, tocar producción o arreglar el rojo piden el OK de {{OWNER}}.
 
-* **Cuando algo ya está rojo**: `/ci-rojo`. Esta skill cubre lo de antes (seguir el envío) y el resto (la foto de todos).
+* **C. Cuando algo ya está rojo**: seguí [rojo.md](rojo.md) — logs frescos, reproducir barato en local, separar ambiente de código y limpiar un runner propio sucio.
 
 Herramienta: `python3 .claude/skills/vigilar-pipelines/scripts/pipelines.py` (sin argumentos: todos · `--commit SHA` · `--seguir SHA`). Usa `gh` (solo lectura). La rama principal sale de `SAMD_RAMA_PRINCIPAL` (por defecto `main`).
 
@@ -24,7 +24,7 @@ Herramienta: `python3 .claude/skills/vigilar-pipelines/scripts/pipelines.py` (si
 4. **Con el despliegue del frontend en verde**: confirmá que salió después del backend y que la web responde.
 5. **Cierre** (`/reporte-corto`): verdes/rojos, producción, lo que queda **sin probar** (dispositivo real, E2E, mutación) y el estado del modo B otra vez. Actualizá la memoria con hash y resultado.
 
-⛔ **Nada de segundo push hasta que termine el CI** (`CLAUDE.md` §Git y commits). Un rojo se diagnostica con `/ci-rojo`; no se relanza «a ver si pasa».
+⛔ **Nada de segundo push hasta que termine el CI** (`CLAUDE.md` §Git y commits). Un rojo se diagnostica con el modo C ([rojo.md](rojo.md)); no se relanza «a ver si pasa».
 
 ## B. «¿Cómo está todo?»
 

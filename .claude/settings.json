@@ -11,6 +11,11 @@
             "type": "command",
             "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" && python3 .claude/scripts/candado_suite_completa.py",
             "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" && python3 .claude/scripts/candado_espera_que_se_encuentra.py",
+            "timeout": 5
           }
         ]
       },
@@ -34,6 +39,17 @@
             "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" && python3 .claude/scripts/audit_clinical_log.py || true",
             "timeout": 15,
             "statusMessage": "Vigía SaMD de cambios clínicos"
+          }
+        ]
+      }
+    ],
+    "Interrupt": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" && python3 .claude/scripts/registrar_interrupcion.py",
+            "timeout": 5
           }
         ]
       }

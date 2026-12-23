@@ -6,7 +6,7 @@ paths:
 
 # CI / GITHUB ACTIONS (SaMD §5.7 — verificación reproducible)
 
-> Regla de la capa de workflows; consecuencia de la Regla 0. Agente dueño: `cloud-ops`. **Adaptala a tu proveedor de CI real.** Workflow en rojo: logs FRESCOS antes de teorizar y reproducir lo barato en local, porque la caída puede ser ambiental (timeout, OOM, flaky): skill `/ci-rojo`.
+> Regla de la capa de workflows; consecuencia de la Regla 0. Agente dueño: `cloud-ops`. **Adaptala a tu proveedor de CI real.** Workflow en rojo: logs FRESCOS antes de teorizar y reproducir lo barato en local, porque la caída puede ser ambiental (timeout, OOM, flaky): skill `/vigilar-pipelines`, modo C.
 
 ## Todo workflow nuevo
 

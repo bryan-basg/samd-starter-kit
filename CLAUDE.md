@@ -60,7 +60,7 @@ Este archivo carga siempre, en la sesión principal y en cada subagente. El rest
 ### Diagnóstico de bugs
 
 * Investigá la causa antes de escribir código.
-* **Bug tras un deploy**: mirá los logs de la plataforma cloud antes de pensar en caché, Service Worker o navegador. Workflow en rojo: skill `/ci-rojo`.
+* **Bug tras un deploy**: mirá los logs de la plataforma cloud antes de pensar en caché, Service Worker o navegador. Workflow en rojo: skill `/vigilar-pipelines`, modo C.
 * **Bug solo en el móvil**: conectate vos por las herramientas de depuración remota y capturá petición y respuesta desde la terminal. No guíes al dueño por un inspector que no usa a diario.
 
 ### Memoria vs este documento

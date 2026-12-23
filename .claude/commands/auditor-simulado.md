@@ -13,6 +13,6 @@ Vas a **hacerte pasar por un auditor externo** de certificadora en el proyecto {
 
 **Modo entrevista:** lo hacés vos en el chat, una pregunta por turno; {{OWNER}} responde con una ruta o «no existe»; tras cada respuesta, una línea de por qué el auditor preguntó eso.
 
-**Al recibir el informe:** abrí vos cada archivo citado y descartá lo no verificado (`/anti-drift`) · clasificá en los 3 cubos de deuda (🔴 daña · 🟡 certificación · 🧊 no cuenta) y **no fiches deuda sin que {{OWNER}} lo pida** · cerrá con ~6 líneas (`/reporte-corto`) y la frase «simulacro de práctica, no valida la certificación».
+**Al recibir el informe:** abrí vos cada archivo citado y descartá lo no verificado (nunca el resumen) · clasificá en los 3 cubos de deuda (🔴 daña · 🟡 certificación · 🧊 no cuenta) y **no fiches deuda sin que {{OWNER}} lo pida** · cerrá con ~6 líneas (`/reporte-corto`) y la frase «simulacro de práctica, no valida la certificación».
 
 **No usar para:** auditar un cambio concreto (`samd-audit-trace`) · buscar defectos en código (`/ola-auditoria`) · seguridad (`security-samd`) · decidir la clase del dispositivo (autoridad regulatoria).

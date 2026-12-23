@@ -1,9 +1,4 @@
----
-name: ci-rojo
-description: Diagnóstico de un workflow de CI en rojo — logs frescos, reproducir barato en local, distinguir fallo ambiental vs de código; reset del runner self-hosted si aplica. Úsala cuando un workflow de GitHub Actions (o CI equivalente) falla y hay que decidir si es una regresión real de código o un problema ambiental antes de tocar nada.
----
-
-# ci-rojo — Diagnóstico de un CI en rojo
+# Modo C — un workflow en rojo
 
 Diagnosticá un CI en rojo sin teorizar sobre el código antes de mirar los logs REALES. (IEC 62304 §7.4 — análisis de impacto: primero evidencia, después hipótesis.)
 

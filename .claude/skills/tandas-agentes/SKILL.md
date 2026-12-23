@@ -1,19 +1,34 @@
 ---
 name: tandas-agentes
-description: Reparte un trabajo grande en TANDAS de máximo 12 subagentes, con parada obligatoria y OK del dueño entre tanda y tanda — presupuesto estimado antes de lanzar, verificación del diff real y recuperación si una tanda muere a mitad. Usala cuando el trabajo no cabe en una sola tanda de agentes, o cuando vayas a encadenar una segunda ola de subagentes.
+description: Orquesta 2 o más subagentes sin que diverjan (contrato compartido, git diff real, agente correctivo) y reparte un trabajo grande en TANDAS de máximo 12, con presupuesto antes de lanzar y OK del dueño entre tanda y tanda. Usala antes de lanzar 2 o más agentes en paralelo, cuando sospechás que sus cambios divergieron, cuando el trabajo no cabe en una tanda o vas a encadenar otra.
 ---
 
-# tandas-agentes — Repartir sin quemar la cuota
+# tandas-agentes — Repartir sin divergir y sin quemar la cuota
 
-Vas a repartir un trabajo grande entre subagentes. **El riesgo que esta skill ataca NO es la calidad (eso es `/anti-drift`): es el CONSUMO.** Una tanda encadenada tras otra sin preguntar quema la cuota de {{OWNER}} en una tarde, y el modo de fallo no es "sale caro": es que **el límite se agota a mitad de una tanda y los agentes mueren con el trabajo escrito y sin verificar** — el peor estado posible, porque parece hecho.
+Vas a repartir un trabajo grande entre subagentes. Hay dos riesgos: que los cambios **no encajen entre sí** (§Cohesión) y el **CONSUMO**. Una tanda encadenada tras otra sin preguntar quema la cuota de {{OWNER}} en una tarde, y el modo de fallo no es "sale caro": es que **el límite se agota a mitad de una tanda y los agentes mueren con el trabajo escrito y sin verificar** — el peor estado posible, porque parece hecho.
 
 ## Cuándo usarla
 
+- Vas a lanzar **2 o más agentes en paralelo**: §Cohesión, sin el resto de la ceremonia si son ≤3.
 - El trabajo no cabe en una sola tanda de ≤12 agentes (contando verificadores).
 - Vas a lanzar una **segunda** ola de agentes después de una primera.
 - El dueño pidió "vamos con todo" sobre un plan que implica varias tandas.
 
-**Cuándo NO**: el trabajo cabe en ≤3 agentes (lanzalos y ya, sin ceremonia); es de 1-2 archivos o diagnóstico abierto (chat principal, regla E del estilo «Orquestador SaMD» §2); el dueño pidió algo rápido y barato (hacelo a mano y decile cuánto habría costado con agentes).
+**Cuándo NO**: es de 1-2 archivos o diagnóstico abierto (chat principal, regla E del estilo «Orquestador SaMD» §2); el dueño pidió algo rápido y barato (hacelo a mano y decile cuánto habría costado con agentes).
+
+## Cohesión — obligatoria con 2+ agentes en paralelo
+
+El riesgo con varios agentes no es la calidad de cada uno sino que **sus cambios no encajen**: recibís resúmenes de *lo que intentaron*, no del *diff real*. Vale también para una sola tanda de 2 o 3 agentes.
+
+1. **Leé vos el brief y el contexto**: delegás la ejecución, no el entendimiento.
+2. **Escribí el contrato compartido en el chat** (campos, tipos, paths, defaults y validaciones EXACTOS) y esperá el OK del dueño.
+3. **Citá el contrato literal en cada brief.** Una tarea chica y única por agente; nadie infiere un tipo «del contexto».
+4. **Tras cada agente, leé el `git diff` REAL**, no el resumen, contra el contrato.
+5. **Si hay drift, UN agente correctivo**; no relances a todos.
+6. **`samd-audit-trace` propone la trazabilidad** y la escribe `docs-dhf`; los agentes de código no la tocan.
+7. **Cerrá con números**: tests, cobertura, archivos tocados.
+
+**Un patrón nuevo no previsto**: pará y consultá al dueño. **Serializá, no paralelices**, si el contrato es complejo o cambiante, hay tipos generados (p. ej. OpenAPI) o un símbolo cruza 3 o más capas.
 
 ## Las 2 reglas duras
 
@@ -39,7 +54,7 @@ Antes de lanzar, decile al dueño el número: *"esta tanda son N agentes ≈ X m
 2. **Partí en tandas de ≤12** y ordenalas por **rendimiento**: primero lo barato y de bajo riesgo, al final lo delicado. Si la cuota se acaba, que se acabe con lo difícil pendiente y lo fácil hecho.
 3. **Presentá el plan con el costo estimado y esperá OK.**
 4. **Lanzá UNA tanda.** Nunca dos a la vez sin decirlo: comparten la máquina del dueño, que además puede tener otras ventanas abiertas (estilo «Orquestador SaMD» §3).
-5. **Al terminar, verificá vos** — el `git diff` REAL, no el summary (`/anti-drift`): contador o medida objetiva, type-check, tests del módulo, y `git status` en busca de temporales y huérfanos.
+5. **Al terminar, verificá vos** — el `git diff` REAL, no el summary (§Cohesión): contador o medida objetiva, type-check, tests del módulo, y `git status` en busca de temporales y huérfanos.
 6. **Reportá y PREGUNTÁ**: qué se hizo, **cuántos tokens costó**, qué encontraron los revisores y **qué falta**. Recién con el OK lanzás la siguiente.
 
 ## Si una tanda muere a mitad

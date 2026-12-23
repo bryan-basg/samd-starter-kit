@@ -21,7 +21,7 @@ De noche el riesgo es hacer algo que nadie autorizó (`/trabajo-nocturno`). **De
 
 **2 · Elegir el lote.** Verificá en el código que cada ficha siga viva. Orden: lo que está **rojo hoy** → riesgo de datos o de seguridad clínica → lo que bloquea publicar → lo demás. Fuera, con motivo: lo que espera a un profesional clínico, a un dispositivo real o a un secreto. Presupuesto en agentes **y** en tokens/USD medidos, no en recuerdos.
 
-**3 · Hacer.** Contrato literal en un archivo → `/anti-drift` + `/tandas-agentes` → `git diff` REAL → **lentes adversariales solo en zona crítica**. Los agujeros de prueba que dejen ver los revisores se tapan **antes** del commit. Cambio de ≤ 2 líneas o diagnóstico abierto: sin agentes (regla E del estilo «Orquestador SaMD»).
+**3 · Hacer.** Contrato literal en un archivo → `/tandas-agentes` → `git diff` REAL → **lentes adversariales solo en zona crítica**. Los agujeros de prueba que dejen ver los revisores se tapan **antes** del commit. Cambio de ≤ 2 líneas o diagnóstico abierto: sin agentes (regla E del estilo «Orquestador SaMD»).
 
 **4 · Verificar una vez.** Suite completa **con OK** (regla dura 2), árbol quieto, sin agentes y sin CI corriendo en la misma máquina. Mientras corre no se toca ese árbol. Un rojo se **explica**; «no es del producto» exige haber visto por qué, y arreglarlo igual si puede volver. Lo que solo se ve en la BD real se prueba en la BD real.
 

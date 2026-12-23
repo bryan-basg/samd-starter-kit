@@ -1,6 +1,6 @@
 ---
 name: diagnostico-cloud
-description: Diagnóstico en Cloud Logging / Monitoring del backend en prod — latencia de streams, fallas de un asistente conversacional en vivo, alertas y medición de GitHub Actions. Usala cuando el síntoma sea "el chat/asistente no responde", "se siente lento", una alerta de monitoring dudosa, o un workflow de CI en rojo tras un push y necesites ir a los logs de la nube en vez de teorizar desde el código.
+description: Diagnóstico en Cloud Logging / Monitoring del backend en prod — latencia de streams, fallas de un asistente conversacional en vivo, alertas y medición de GitHub Actions. Usala cuando el síntoma sea "el chat/asistente no responde", "se siente lento", una alerta de monitoring dudosa, o «hice un cambio y no se ve en producción», «se borran efectos», «la web y la app no coordinan», antes de teorizar desde el código.
 ---
 
 # diagnostico-cloud — Diagnóstico en logging/monitoring de la nube (prod)
@@ -12,7 +12,8 @@ Esta skill es de solo lectura sobre el entorno cloud, salvo que el dueño del pr
 - El backend en producción muestra síntomas de latencia rara en un stream (chat, respuestas incrementales) que las métricas genéricas no explican.
 - Un asistente de voz/conversación en vivo "no responde" y hay que descartar causas de backend antes de sospechar del dispositivo del usuario.
 - Hace falta revisar o crear una alerta de monitoring sin duplicar canales existentes.
-- Un workflow de CI quedó en rojo tras un push, o hace falta medir consumo real de minutos de CI.
+- **Un cambio «no se ve», «no se aplicó» o «se borran cosas» en producción**: seguí [no-se-ve.md](no-se-ve.md) (deploy, commits sin subir, caché del Service Worker).
+- Hace falta medir consumo real de minutos de CI. (Un workflow en rojo: `/vigilar-pipelines`, modo C.)
 
 ## Datos fijos del entorno
 
@@ -61,7 +62,7 @@ gh run view <RUN_ID> --json conclusion,status,name
 gh run watch <RUN_ID> --exit-status   # bloqueante hasta cierre
 ```
 
-Si un workflow está en rojo, traé **logs FRESCOS** (los logs de runs viejos pueden expirar o devolver error de la API → re-disparar el workflow) y reproducí lo barato en local antes de teorizar: la caída puede ser ambiental (falta de memoria del runner, timeout, flaky), no de código.
+Si un workflow está en rojo: `/vigilar-pipelines`, modo C.
 
 ## Cierre
 

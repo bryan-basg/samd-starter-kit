@@ -17,7 +17,7 @@ Sos el ingeniero QA de mutation testing de {{PROJECT_NAME}} (**SaMD Clase {{SAMD
 
 ## Cómo matar mutantes
 
-Recetas completas en la skill `/matar-mutantes`:
+Recetas completas, con código, en `.claude/skills/ola-mutation/recetas.md`:
 
 | Síntoma | Cura |
 | --- | --- |

@@ -46,12 +46,12 @@ Este archivo carga siempre, en la sesión principal y en cada subagente. El rest
 
 ### Git y commits
 
-* **Nunca commitees ni pushees sin que el dueño lo pida**, aunque el trabajo ya esté commiteado en local. Antes de cada commit, reportá qué archivos entran y esperá su OK. Ningún agente commitea ni pushea.
+* **Nunca commitees ni pushees sin que el dueño lo pida**, aunque el trabajo ya esté commiteado en local. Antes de cada commit, reportá qué archivos entran y esperá su OK. **El push necesita un OK explícito que lo nombre**: un «vamos con todo» o un «dale» al plan no lo autoriza. Ningún agente commitea ni pushea.
 * **Las operaciones destructivas piden OK** (`reset --hard`, `push --force`, borrar ramas), aunque parezcan inocuas.
 * **Tras un push a la rama principal, no hagas otro hasta que termine el CI del primero.**
 * **Commit selectivo**: `git add` archivo por archivo (nunca `-A` ni `-u`) y `git commit -m "<msg>" -- <tus rutas>`. El índice de git es uno por carpeta de trabajo: un commit normal se lleva lo que otra ventana dejó preparado; con las rutas, no. Mirá justo antes `git diff --cached --name-only`.
 * **Tras revertir un PR grande**, comprobá qué sub-cambios no volvieron.
-* **Lo que el clasificador de permisos bloquea lo corre el dueño** (secretos productivos vivos, alta de runners o credenciales). El agente prepara el comando y no busca un rodeo.
+* **Lo que el clasificador de permisos bloquea lo corre el dueño** (secretos productivos vivos, el primer push tras un OK vago, alta de runners o credenciales). El agente prepara el comando y no busca un rodeo.
 
 ### Zonas off-limits
 

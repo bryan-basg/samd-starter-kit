@@ -40,7 +40,7 @@ paths:
 | Backend, módulos clínicos críticos | ≥ 80 % |
 | Resto (UI general, configuración, sin riesgo clínico directo) | ≥ 75 % |
 
-* **Los módulos críticos se listan explícitamente** (escalas y scoring, red de crisis, cifrado, sync offline): identificá los tuyos y anotalos acá. No pongas el 90 % a todo: cuesta más de lo que protege.
+* **Los módulos críticos se listan explícitamente** (escalas y scoring, red de crisis, cifrado, autenticación y permisos, sync offline, y los datos que la persona ve y no pueden contradecirse): identificá los tuyos y anotalos acá. No pongas el 90 % a todo: cuesta más de lo que protege.
 * **En lo crítico el piso se cumple archivo por archivo**: un módulo que promedia 90 % puede esconder un archivo clínico en 60 %. Un mutante irreducible pide un refactor de producción mínimo y justificado, no cerrar por debajo.
 * **Modelos declarativos y plomería invisible** (logging, middleware, glue de proveedor) fuera de lo crítico tienen un techo más bajo: se documenta en `TECHNICAL_DEBT_SUMMARY.md` en vez de escribir killers que no verifican nada.
 * **Configuración**: ignorá las constantes estáticas y subí el timeout del *dry run* en suites grandes. Excepción: para matar constantes de nivel de módulo, una config acotada que sí las mida.

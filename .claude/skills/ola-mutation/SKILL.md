@@ -35,5 +35,5 @@ Los tests nuevos probablemente NO entraron. Compará cuántos archivos y tests d
 ## Reglas duras
 
 - **El piso se cumple por archivo.** Un irreducible pide un refactor de producción mínimo y justificado (inyectar una dependencia con default, extraer una función pura, nombrar una constante), avisando antes. Si tras 2 pasadas sigue por debajo, es deuda explícita (`D-MUT-<archivo>-…`), NO «cerrado».
-- **No se tocan tests de una zona off-limits** sin OK explícito.
+- **No se tocan tests de una zona off-limits ni de las pantallas del usuario final** sin OK explícito.
 - Commit selectivo de los tests killer.

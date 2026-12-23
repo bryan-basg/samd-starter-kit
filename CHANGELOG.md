@@ -6,6 +6,14 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-23
+
+### Fixed
+- **Vuelven ocho reglas que se perdieron al acortar los textos en 1.3.0 y 2.1.0.** Si usaste esas versiones, actualizá antes de migrar o re-cifrar en producción:
+  - `/migracion-manual-db` y `/rotar-secreto-prod` exigen de nuevo el **entorno de producción**, no solo las llaves: con el local, el cifrado puede caer a la llave de desarrollo y dejar datos ilegibles.
+  - El push necesita un OK explícito que lo nombre.
+  - Seis menores: pruebas de pantallas del usuario final, suite nocturna con las otras ventanas quietas, bloqueos regulatorios que no se relajan, autenticación y permisos como módulo crítico, qué es clínico en `/samd-trace`, y el rojo ajeno que se arregla si puede volver.
+
 ## [2.1.0] - 2026-12-23
 
 ### Changed
@@ -283,7 +291,8 @@ Primera versión publicada desde la 1.0.0 (2026-06-28): reúne todo lo que se ac
 - **Archivos de comunidad**: Contributing, Security policy, Code of Conduct, plantillas de issues/PR.
 - README bilingüe (EN/ES) con badges, scaffolding (`frontend/`/`app/`/`tests/`) y scripts (`init_kit`, `check_doc_links`, `run_local_ci`, `sast`, `export_openapi`).
 
-[Unreleased]: https://github.com/bryan-basg/samd-starter-kit/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/bryan-basg/samd-starter-kit/compare/v2.1.1...HEAD
+[2.1.1]: https://github.com/bryan-basg/samd-starter-kit/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/bryan-basg/samd-starter-kit/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/bryan-basg/samd-starter-kit/compare/v1.3.0...v2.0.0
 [1.3.0]: https://github.com/bryan-basg/samd-starter-kit/compare/v1.2.0...v1.3.0

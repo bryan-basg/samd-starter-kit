@@ -8,7 +8,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Added
 - **Skill `/coordinar-ventanas` + `scripts/tablero_ventanas.sh`** (sync 2026-12-23): tablero fuera de git para varias ventanas de Claude Code sobre el mismo repo — quién toca qué, la versión de cada documento DHF en cada rama (el choque se ve antes de integrar) y un solo proceso pesado a la vez en la máquina. Es voluntario y lo dice.
-- **Skill `/limpiar-copias` + `scripts/informe_de_copias.sh`** (sync 2026-12-23): qué copias (`git worktree`) se pueden borrar sin perder nada. Solo lee; borra la sesión principal, con OK y copia por copia, nunca ramas. Sobre la referencia, suma los archivos que git ignora (un `.env`): `git worktree remove` los borra sin avisar; y ante la duda cae a `REVISAR`, nunca a `SEGURA`. Contrato de los dos: `tests/test_tablero_y_copias.py` (11 casos; 6 sabotajes rojean).
+- **Skill `/limpiar-copias` + `scripts/informe_de_copias.sh`** (sync 2026-12-23): qué copias (`git worktree`) se pueden borrar sin perder nada. Solo lee; borra la sesión principal, con OK y copia por copia, nunca ramas. Sobre la referencia, suma los archivos que git ignora (un `.env`): `git worktree remove` los borra sin avisar; y ante la duda cae a `REVISAR`, nunca a `SEGURA`. Contrato de los dos: `tests/test_tablero_y_copias.py` (13 casos; 6 sabotajes rojean).
 - **Skill `/mensajes-al-usuario`** (sync 2026-12-23): qué lee una persona cuando algo falla — qué pasó, qué pasa con lo suyo, qué puede hacer.
 
 ### Fixed

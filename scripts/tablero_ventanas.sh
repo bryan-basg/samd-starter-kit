@@ -50,7 +50,7 @@ ver() {
 
   echo; echo "== Carpetas con un proceso trabajando dentro (copias y repo principal) =="
   if [ -d /proc/self ]; then
-    readlink /proc/[0-9]*/cwd 2>/dev/null | awk -v r="$RAIZ" '
+    find /proc -maxdepth 2 -path '/proc/[0-9]*/cwd' -printf '%l\n' 2>/dev/null | awk -v r="$RAIZ" '
       $0 == r {print "(repo principal)"; next}
       index($0, r "/.claude/worktrees/") == 1 {s = substr($0, length(r "/.claude/worktrees/") + 1); sub("/.*", "", s); print s}
     ' | sort | uniq -c

@@ -110,6 +110,32 @@ def test_no_tocar_si_hay_proceso_dentro_o_la_declaro_una_ventana(repo: Repo) -> 
     assert "NO TOCAR (la declaró «Ventana (B)»)" in repo.clase("viva")
 
 
+def test_si_no_se_pueden_ver_los_procesos_no_dice_segura(repo: Repo) -> None:
+    repo.copia("incierta")
+    falso = repo.base / "bin/find"
+    falso.parent.mkdir()
+    falso.write_text("#!/bin/sh\nexit 1\n")
+    falso.chmod(0o755)
+    repo.env["PATH"] = f"{falso.parent}:{repo.env['PATH']}"
+    assert "REVISAR (no se puede saber si hay un proceso dentro)" in repo.clase("incierta")
+
+
+def test_un_readlink_que_corta_en_el_primer_error_no_oculta_procesos(repo: Repo) -> None:
+    """Lo cazó el CI: con ese `readlink` la copia en uso salía SEGURA."""
+    c = repo.copia("viva")
+    falso = repo.base / "bin/readlink"
+    falso.parent.mkdir()
+    falso.write_text("#!/bin/sh\nexit 1\n")
+    falso.chmod(0o755)
+    repo.env["PATH"] = f"{falso.parent}:{repo.env['PATH']}"
+    p = subprocess.Popen(["sleep", "30"], cwd=c)
+    try:
+        assert "NO TOCAR (hay un proceso dentro)" in repo.clase("viva")
+    finally:
+        p.kill()
+        p.wait()
+
+
 def test_una_copia_que_git_no_puede_leer_no_es_segura(repo: Repo) -> None:
     c = repo.copia("rota")
     (c / ".git").write_text("gitdir: /no/existe\n")

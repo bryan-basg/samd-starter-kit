@@ -21,9 +21,13 @@ REGENERABLE='(^|/)(\.?venv|node_modules|__pycache__|\.pytest_cache|\.mypy_cache|
 TABLERO="${SAMD_VENTANAS_DIR:-$HOME/.samd_ventanas}/$(basename "$RAIZ")-$(printf %s "$RAIZ" | cksum | cut -d' ' -f1).tsv"
 
 SE_SABE_EL_USO=1
-if [ -d /proc/self ]; then EN_USO="$(readlink /proc/[0-9]*/cwd 2>/dev/null || true)"
+# `find` y no `readlink /proc/[0-9]*/cwd`: hay versiones de readlink que cortan en el primer enlace
+# ilegible (los procesos de root) y dejaban la lista vacía, o sea «no hay nadie dentro».
+if [ -d /proc/self ]; then EN_USO="$(find /proc -maxdepth 2 -path '/proc/[0-9]*/cwd' -printf '%l\n' 2>/dev/null | grep .)"
 elif command -v lsof >/dev/null; then EN_USO="$(lsof -a -d cwd -Fn 2>/dev/null | sed -n 's/^n//p')"
-else EN_USO=""; SE_SABE_EL_USO=0; fi
+else EN_USO=""; fi
+# Este mismo script tiene una carpeta de trabajo: si no aparece, la lista no sirve.
+grep -qxF "$(pwd -P)" <<< "$EN_USO" || SE_SABE_EL_USO=0
 
 clasificar() {
   local ruta="$1" rama="$2" estado singuardar ignorados locales uso="no" declarada="" clase c

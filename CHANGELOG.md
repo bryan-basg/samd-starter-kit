@@ -6,6 +6,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-23
+
 ### Added
 - **Skill `/coordinar-ventanas` + `scripts/tablero_ventanas.sh`** (sync 2026-12-23): tablero fuera de git para varias ventanas de Claude Code sobre el mismo repo — quién toca qué, la versión de cada documento DHF en cada rama (el choque se ve antes de integrar) y un solo proceso pesado a la vez en la máquina. Es voluntario y lo dice. `candado_suite_completa.py` deniega `pesado` dentro de un subagente.
 - **Skill `/limpiar-copias` + `scripts/informe_de_copias.sh`** (sync 2026-12-23): qué copias (`git worktree`) se pueden borrar sin perder nada. Solo lee; borra la sesión principal, con OK y copia por copia, nunca ramas. Sobre la referencia, suma los archivos que git ignora (un `.env`): `git worktree remove` los borra sin avisar; y ante la duda cae a `REVISAR`, nunca a `SEGURA`. Contrato de los dos: `tests/test_tablero_y_copias.py` (13 casos; 6 sabotajes rojean).
@@ -240,6 +242,7 @@ Primera versión publicada desde la 1.0.0 (2026-06-28): reúne todo lo que se ac
 - **Archivos de comunidad**: Contributing, Security policy, Code of Conduct, plantillas de issues/PR.
 - README bilingüe (EN/ES) con badges, scaffolding (`frontend/`/`app/`/`tests/`) y scripts (`init_kit`, `check_doc_links`, `run_local_ci`, `sast`, `export_openapi`).
 
-[Unreleased]: https://github.com/bryan-basg/samd-starter-kit/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/bryan-basg/samd-starter-kit/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/bryan-basg/samd-starter-kit/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/bryan-basg/samd-starter-kit/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/bryan-basg/samd-starter-kit/releases/tag/v1.0.0

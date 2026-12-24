@@ -6,6 +6,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [2.1.2] - 2026-12-23
+
+### Added
+- **Los dos README explican cómo enterarse de una versión nueva.** La estrella y la bifurcación no avisan: se activa con **Watch → Custom → Releases**. También dicen dónde ver los cambios si tu copia ya no está conectada a este repo.
+
 ## [2.1.1] - 2026-12-23
 
 ### Fixed
@@ -291,7 +296,8 @@ Primera versión publicada desde la 1.0.0 (2026-06-28): reúne todo lo que se ac
 - **Archivos de comunidad**: Contributing, Security policy, Code of Conduct, plantillas de issues/PR.
 - README bilingüe (EN/ES) con badges, scaffolding (`frontend/`/`app/`/`tests/`) y scripts (`init_kit`, `check_doc_links`, `run_local_ci`, `sast`, `export_openapi`).
 
-[Unreleased]: https://github.com/bryan-basg/samd-starter-kit/compare/v2.1.1...HEAD
+[Unreleased]: https://github.com/bryan-basg/samd-starter-kit/compare/v2.1.2...HEAD
+[2.1.2]: https://github.com/bryan-basg/samd-starter-kit/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/bryan-basg/samd-starter-kit/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/bryan-basg/samd-starter-kit/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/bryan-basg/samd-starter-kit/compare/v1.3.0...v2.0.0

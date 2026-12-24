@@ -9,7 +9,7 @@
 
 **13 agents · 24 skills · 50+ DHF documents · 16 CI workflows**
 
-[![Version](https://img.shields.io/badge/version-2.1.1-informational.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.1.2-informational.svg)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![CI](https://github.com/bryan-basg/samd-starter-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/bryan-basg/samd-starter-kit/actions/workflows/ci.yml)
 [![Security Audit](https://github.com/bryan-basg/samd-starter-kit/actions/workflows/security-audit.yml/badge.svg)](https://github.com/bryan-basg/samd-starter-kit/actions/workflows/security-audit.yml)
@@ -45,6 +45,9 @@ bash scripts/init_kit.sh          # interactive & re-runnable: fills the {{...}}
 
 > [!NOTE]
 > **Language.** This README and `GETTING_STARTED.md` are in English, but the agent ruleset (`CLAUDE.md`, `.claude/`), the DHF templates and the field notes are written in **Spanish**, the language of the project they were extracted from. The language the agent uses when talking to you is set by the `{{CHAT_LANG}}` placeholder in `init_kit.sh`. Translations of the rules and templates are a welcome contribution.
+
+> [!TIP]
+> **Want to hear about new versions?** A star or a fork won't notify you. At the top of this page, choose **Watch → Custom → Releases** and GitHub will notify you of each release, nothing else. If you used the quickstart, your copy is no longer linked to this repo: see what changed in the [releases](https://github.com/bryan-basg/samd-starter-kit/releases) or the [`CHANGELOG`](CHANGELOG.md), and bring over what you need.
 
 ## What you get on day one
 
